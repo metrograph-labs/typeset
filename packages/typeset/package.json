@@ -10,13 +10,13 @@
     "text-layout",
     "typescript"
   ],
-  "homepage": "https://github.com/mark1russell7/typeset#readme",
+  "homepage": "https://github.com/metrograph-labs/typeset#readme",
   "bugs": {
-    "url": "https://github.com/mark1russell7/typeset/issues"
+    "url": "https://github.com/metrograph-labs/typeset/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/mark1russell7/typeset.git",
+    "url": "git+https://github.com/metrograph-labs/typeset.git",
     "directory": "packages/typeset"
   },
   "license": "MIT",

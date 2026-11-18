@@ -41,7 +41,7 @@ Timing runs go to CI, not to a shared machine. The workflow `bench.yml` runs the
 
 ## The noise floor
 
-The run [41446214122](https://github.com/mark1russell7/typeset/actions/runs/41446214122) gave the first 5 records: 5 jobs of 20 rounds on `main` at `c642535`.
+The run [41446214122](https://github.com/metrograph-labs/typeset/actions/runs/41446214122) gave the first 5 records: 5 jobs of 20 rounds on `main` at `c642535`.
 
 | Job | CPU | A/A ratio | Spread of `corpus.generate` |
 |---|---|---|---|

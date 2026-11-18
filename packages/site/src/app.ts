@@ -499,7 +499,7 @@ function renderBreaks(): void {
 function renderRun(): void {
   const run = snapshot.run;
   const link = make("a", "", `fonts run ${run.id}`);
-  link.href = `https://github.com/mark1russell7/typeset/actions/runs/${run.id}`;
+  link.href = `https://github.com/metrograph-labs/typeset/actions/runs/${run.id}`;
   const box = $("ci-run");
   box.replaceChildren(
     "Headless Chromium in GitHub Actions, on four platforms, measured ",
@@ -687,7 +687,7 @@ function renderConformance(): void {
   });
   $("seg-table").querySelector("tbody")!.replaceChildren(...rows);
   const link = make("a", "", `run ${conformance.run}`);
-  link.href = `https://github.com/mark1russell7/typeset/actions/runs/${conformance.run}`;
+  link.href = `https://github.com/metrograph-labs/typeset/actions/runs/${conformance.run}`;
   $("seg-run").replaceChildren(`The tables of the line break classes and of the bidi classes have Unicode ${conformance.unicodeVersion}. CI examines each line of each file on each push, in ${conformance.runtime}. Record: `, link, ` at ${conformance.head.slice(0, 7)}.`);
 }
 
