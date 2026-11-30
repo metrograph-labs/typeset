@@ -239,6 +239,9 @@ importers:
       '@typeset/widths':
         specifier: workspace:*
         version: link:../widths
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -249,9 +252,6 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(vitest@5.1.2)
-      esbuild:
-        specifier: ^0.28.2
-        version: 0.28.2
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
