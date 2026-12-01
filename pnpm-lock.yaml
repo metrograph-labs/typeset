@@ -356,7 +356,7 @@ importers:
     dependencies:
       '@mark1russell7/collections':
         specifier: ^0.12.0
-        version: 0.12.2
+        version: 0.12.3
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.9
@@ -659,8 +659,8 @@ packages:
     resolution: {integrity: sha512-gUZF7TJ4cQRvh4V3jQNSIzRNzMpGcI8u9MdfGbrR7rE7pkiOB+xbM45b3EWwK0YXu2FQpDEHUx/JjIQIMDOIXg==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/collections@0.12.2':
-    resolution: {integrity: sha512-aCDQ8mtRds+Y4+YllPyuAbzBvlxV98m+AV2ThroVScLizfDRrf+nJn7sf/T9c3/naSZXV4g32P7ZYuOtgG8GKg==}
+  '@mark1russell7/collections@0.12.3':
+    resolution: {integrity: sha512-Av5cb5vPngHjBgO8/myG3unveKlYLv8OacsUBV9pP+8U5wBNxQDfJdfdAUTvFVzZkhqQYlrx3fGXnuSGUpU9JA==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/conventions@0.59.2':
@@ -714,10 +714,6 @@ packages:
 
   '@mark1russell7/rigor-generators@0.2.9':
     resolution: {integrity: sha512-ssTLlGcAJ8Se13LEmj6YkkuKLtjZMtYEbZi/l/E4Y4z9pknGBepQOJzwKO3YNfPVRRwkUEvi0ECYDr7HoqsH1g==}
-    engines: {node: '>=22'}
-
-  '@mark1russell7/rigor-statistics@0.2.39':
-    resolution: {integrity: sha512-tSbGnsjtFJXhgIhGDu7g4l8kyzRkET106MSRsTaxkas2tw9e3YyeIciLgTLCGEAOb0W/sJRBJWe8V4S4LqEe1Q==}
     engines: {node: '>=22'}
 
   '@mark1russell7/rigor-statistics@0.2.41':
@@ -1892,7 +1888,7 @@ snapshots:
   '@mark1russell7/algebra@0.9.12':
     dependencies:
       '@mark1russell7/quantity': 0.5.2
-      '@mark1russell7/rigor-statistics': 0.2.39
+      '@mark1russell7/rigor-statistics': 0.2.41
 
   '@mark1russell7/api-report@0.5.28':
     dependencies:
@@ -1905,11 +1901,11 @@ snapshots:
 
   '@mark1russell7/code-shape@0.0.2': {}
 
-  '@mark1russell7/collections@0.12.2':
+  '@mark1russell7/collections@0.12.3':
     dependencies:
       '@mark1russell7/algebra': 0.9.12
       '@mark1russell7/optional': 1.5.1
-      '@mark1russell7/rigor-statistics': 0.2.39
+      '@mark1russell7/rigor-statistics': 0.2.41
     transitivePeerDependencies:
       - zod
 
@@ -1925,7 +1921,7 @@ snapshots:
 
   '@mark1russell7/layout-contract@0.12.0':
     dependencies:
-      '@mark1russell7/collections': 0.12.2
+      '@mark1russell7/collections': 0.12.3
       '@mark1russell7/predicates': 0.1.6
       '@mark1russell7/rigor-generators': 0.2.9
       '@mark1russell7/rigor-statistics': 0.2.41
@@ -1954,10 +1950,6 @@ snapshots:
 
   '@mark1russell7/rigor-generators@0.2.9': {}
 
-  '@mark1russell7/rigor-statistics@0.2.39':
-    dependencies:
-      '@mark1russell7/rigor-generators': 0.2.9
-
   '@mark1russell7/rigor-statistics@0.2.41':
     dependencies:
       '@mark1russell7/rigor-generators': 0.2.9
@@ -1984,7 +1976,7 @@ snapshots:
 
   '@mark1russell7/typeset@0.8.1':
     dependencies:
-      '@mark1russell7/collections': 0.12.2
+      '@mark1russell7/collections': 0.12.3
       '@mark1russell7/rigor-generators': 0.2.9
     transitivePeerDependencies:
       - zod
