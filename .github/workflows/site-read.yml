@@ -36,7 +36,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@06a1dbe50d3ef51e5f2187f0aa2158c2f3ae151a # main
+        uses: mark1russell7/template/.github/actions/changes@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
         with:
           paths: |
             packages/widths/src/justify-read-main.ts
@@ -65,7 +65,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter @typeset/widths...
       # The action of the template installs the browser from a cache, with a time limit and a second try.
       - name: Install the browser
-        uses: mark1russell7/template/.github/actions/setup-playwright@06a1dbe50d3ef51e5f2187f0aa2158c2f3ae151a # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
         with:
           browsers: chromium
           command: pnpm --filter @typeset/widths exec playwright
@@ -86,6 +86,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@06a1dbe50d3ef51e5f2187f0aa2158c2f3ae151a # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
         with:
           needs: ${{ toJSON(needs) }}
