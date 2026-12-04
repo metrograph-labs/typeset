@@ -38,7 +38,7 @@ jobs:
       match: ${{ steps.changes.outputs.match == 'true' || steps.browser.outputs.changed == 'true' }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
+        uses: mark1russell7/template/.github/actions/changes@03d19379d7203b6241cf6ca1d168fe0f4564dfbe # main
         with:
           paths: |
             packages/corpus/src/**
@@ -168,7 +168,7 @@ jobs:
           echo "WOFF2=--woff2=$RUNNER_TEMP/woff2" >> "$GITHUB_ENV"
       # The action of the template installs the browser from a cache, with a time limit and a second try.
       - name: Install Chromium
-        uses: mark1russell7/template/.github/actions/setup-playwright@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@03d19379d7203b6241cf6ca1d168fe0f4564dfbe # main
         with:
           browsers: chromium
           command: pnpm --filter @typeset/widths exec playwright
@@ -222,6 +222,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@070deb0cc22a7e1bd99b52ea2df106b2e24e31b7 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@03d19379d7203b6241cf6ca1d168fe0f4564dfbe # main
         with:
           needs: ${{ toJSON(needs) }}
