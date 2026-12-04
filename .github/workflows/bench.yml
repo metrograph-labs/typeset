@@ -59,7 +59,7 @@ jobs:
       - id: runs
         run: echo "list=[$(seq -s, 1 "$RUNS")]" >> "$GITHUB_OUTPUT"
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@03d19379d7203b6241cf6ca1d168fe0f4564dfbe # main
+        uses: mark1russell7/template/.github/actions/changes@1eabce68bfd74b0df53b8c487b2e63efd08ff373 # main
         with:
           paths: |
             packages/corpus/src/**
@@ -68,7 +68,7 @@ jobs:
             packages/bench/src/**
             .github/workflows/bench.yml
       - id: weight
-        uses: mark1russell7/template/.github/actions/changes@03d19379d7203b6241cf6ca1d168fe0f4564dfbe # main
+        uses: mark1russell7/template/.github/actions/changes@1eabce68bfd74b0df53b8c487b2e63efd08ff373 # main
         with:
           paths: |
             packages/typeset/src/**
@@ -154,7 +154,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@03d19379d7203b6241cf6ca1d168fe0f4564dfbe # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@1eabce68bfd74b0df53b8c487b2e63efd08ff373 # main
         with:
           needs: ${{ toJSON(needs) }}
           # The job weight skips only when its filter finds no weighed file. Then no entry changed, so the skip is no read of a change.
