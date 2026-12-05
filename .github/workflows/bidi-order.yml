@@ -36,7 +36,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@9c0601049ac1c5120cb3195f22a5e467e6c43a6d # main
+        uses: mark1russell7/template/.github/actions/changes@6377ef32cac725389d29637ed872a61dbff38152 # main
         with:
           paths: |
             packages/typeset/src/bidi.ts
@@ -73,7 +73,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --filter @typeset/widths...
       # The action of the template installs the browser from a cache, with a time limit and a second try.
       - name: Install the browser
-        uses: mark1russell7/template/.github/actions/setup-playwright@9c0601049ac1c5120cb3195f22a5e467e6c43a6d # main
+        uses: mark1russell7/template/.github/actions/setup-playwright@6377ef32cac725389d29637ed872a61dbff38152 # main
         with:
           browsers: ${{ matrix.browser }}
           command: pnpm --filter @typeset/widths exec playwright
@@ -121,6 +121,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@9c0601049ac1c5120cb3195f22a5e467e6c43a6d # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@6377ef32cac725389d29637ed872a61dbff38152 # main
         with:
           needs: ${{ toJSON(needs) }}
