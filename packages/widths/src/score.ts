@@ -14,9 +14,6 @@ import type { FeatureGroup, FeatureSummary } from "./features.ts";
 import { sequenceEntries } from "./sequences.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
-/** The lines of the script for the person who runs it. */
-const printer = createPrinter({ out: process.stdout, err: process.stderr });
-
 /** The part of an arm file that the score uses. */
 export interface ArmFile {
   readonly arm: string;
@@ -355,6 +352,8 @@ export function bidiProbeGate(files: ReadonlyMap<string, ArmFile>): GateLine | u
 }
 
 function main(): void {
+  // The site imports this module in a browser. So only the command makes the printer, not the load of the module.
+  const printer = createPrinter({ out: process.stdout, err: process.stderr });
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { out: { type: "string", default: "outcomes.json" } } });
   const folder = positionals[0];
   if (folder === undefined) throw new Error("give the folder of the arm files");

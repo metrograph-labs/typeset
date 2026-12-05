@@ -9,9 +9,6 @@ import { allArms } from "./score.ts";
 import type { StackCell, StackSet } from "./stacks.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
-/** The lines of the script for the person who runs it. */
-const printer = createPrinter({ out: process.stdout, err: process.stderr });
-
 /** The bar of a break cell: the least share of its records with the same lines as Chromium. */
 export const breakBar = 0.97;
 
@@ -126,6 +123,8 @@ export function stackGate(arms: readonly string[], files: ReadonlyMap<string, St
 }
 
 if (import.meta.main) {
+  // The site imports this module in a browser. So only the command makes the printer, not the load of the module.
+  const printer = createPrinter({ out: process.stdout, err: process.stderr });
   const folder = process.argv[2];
   if (folder === undefined) throw new Error("give the folder of the arm files");
   const files = new Map<string, StackArm>();
