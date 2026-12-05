@@ -6,6 +6,10 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { extraSource, sequenceSources, fileName, fontSources, sourceUrl } from "./sources.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 function sha256(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -24,7 +28,7 @@ async function main(): Promise<void> {
     const hash = sha256(bytes);
     if (hash !== source.sha256) throw new Error(`${source.id}: the SHA-256 is ${hash}, not ${source.sha256}`);
     writeFileSync(file, bytes);
-    console.log(`${source.id}: ${bytes.byteLength} bytes`);
+    printer.line(`${source.id}: ${bytes.byteLength} bytes`);
   }
 }
 

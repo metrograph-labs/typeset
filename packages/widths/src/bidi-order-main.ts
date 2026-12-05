@@ -10,6 +10,10 @@ import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { chromium, firefox, webkit } from "playwright";
 import { compareOrders, orderCase, orderOfPlaces, orderTexts, readNames, type BrowserOrder, type Placed } from "./bidi-order.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const types = { chromium, firefox, webkit } as const;
 const { values } = parseArgs({
@@ -60,7 +64,7 @@ try {
   writeFileSync(values.out, `${JSON.stringify({ schema: "typeset-bidi-order/2", seed, count, ...result }, null, 2)}\n`);
   for (const read of readNames) {
     const { matched, texts, unexplained, variants } = result[read];
-    console.log(`${result.browser} ${result.version}, ${read}: ${matched} of ${texts} texts in the order of the rules, ${unexplained} mismatches with no variant, ${JSON.stringify(variants)}`);
+    printer.line(`${result.browser} ${result.version}, ${read}: ${matched} of ${texts} texts in the order of the rules, ${unexplained} mismatches with no variant, ${JSON.stringify(variants)}`);
   }
 } finally {
   await browser.close();

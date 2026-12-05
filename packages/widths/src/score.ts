@@ -12,6 +12,10 @@ import type { AdvanceModelRow } from "./advances.ts";
 import type { Cell, Fractions, InstanceProbe } from "./compare.ts";
 import type { FeatureGroup, FeatureSummary } from "./features.ts";
 import { sequenceEntries } from "./sequences.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 /** The part of an arm file that the score uses. */
 export interface ArmFile {
@@ -361,7 +365,7 @@ function main(): void {
   for (const [id, outcomes] of Object.entries(predictions)) {
     lines.push(``, `## Outcomes of ${id}`, ``, `| outcome | holds | values |`, `|---|---|---|`, ...outcomes.map((o) => `| ${o.outcome} | ${o.holds} | ${o.detail} |`));
   }
-  console.log(lines.join("\n"));
+  printer.line(lines.join("\n"));
   const stepSummary = process.env["GITHUB_STEP_SUMMARY"];
   if (stepSummary !== undefined) appendFileSync(stepSummary, `${lines.join("\n")}\n`);
   for (const line of noReadGates(predictions)) writeGateLine(line);

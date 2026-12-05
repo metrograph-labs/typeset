@@ -8,6 +8,10 @@ import { parseArgs } from "node:util";
 import { writeGateLine } from "@mark1russell7/rigor-bench";
 import { readNames, type BrowserOrder } from "./bidi-order.ts";
 import { orderGateLines, type BrowserRecord } from "./bidi-order-gate.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { records: { type: "string" }, out: { type: "string" } } });
 if (values.records === undefined || values.out === undefined) throw new Error("give --records <folder> --out <file>");
@@ -26,8 +30,8 @@ const records: BrowserRecord[] = (["chromium", "firefox", "webkit"] as const).ma
 const browsers = records.flatMap(([, record]) => (record === undefined ? [] : [record]));
 writeFileSync(values.out, `${JSON.stringify({ schema: "typeset-bidi-order/2", browsers }, null, 2)}\n`);
 for (const [browser, record] of records) {
-  if (record === undefined) console.log(`${browser}: no record`);
-  else for (const read of readNames) console.log(`${browser} ${record.version}, ${read}: ${record[read].matched} of ${record[read].texts} texts, ${record[read].unexplained} with no variant`);
+  if (record === undefined) printer.line(`${browser}: no record`);
+  else for (const read of readNames) printer.line(`${browser} ${record.version}, ${read}: ${record[read].matched} of ${record[read].texts} texts, ${record[read].unexplained} with no variant`);
 }
 
 const lines = orderGateLines(records);

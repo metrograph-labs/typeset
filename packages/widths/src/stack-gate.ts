@@ -7,6 +7,10 @@ import { join } from "node:path";
 import type { BreakCell } from "./breaks.ts";
 import { allArms } from "./score.ts";
 import type { StackCell, StackSet } from "./stacks.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 /** The bar of a break cell: the least share of its records with the same lines as Chromium. */
 export const breakBar = 0.97;
@@ -138,7 +142,7 @@ if (import.meta.main) {
     `|---|---|---|---|`,
     ...rows.filter((row) => row.verdict !== "pass" || row.cell.startsWith("breaks")).map((row) => `| ${row.arm} | ${row.cell} | ${row.verdict} | ${row.reason} |`),
   ];
-  console.log(lines.join("\n"));
+  printer.line(lines.join("\n"));
   if (process.env["GITHUB_STEP_SUMMARY"] !== undefined) appendFileSync(process.env["GITHUB_STEP_SUMMARY"], lines.join("\n") + "\n");
   if (failed.length > 0) process.exitCode = 1;
 }
