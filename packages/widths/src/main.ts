@@ -27,6 +27,10 @@ import { openReferenceFont } from "./harfbuzz.ts";
 import { isProbed, sequenceEntries } from "./sequences.ts";
 import { cssInstance, extraSource, extraWeights, fileName, fontsCommit, fontSources, scriptTags } from "./sources.ts";
 import { drawnTexts, fontStacks, markTexts, missingRuns, mixedTexts, runTexts, stackCells, stackFont, stackRecords, type StackRecord } from "./stacks.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const origin = "https://typeset.test";
 
@@ -466,7 +470,7 @@ async function main(): Promise<void> {
       return `| ${row.font} | ${row.weight} | ${row.gvarAgainstHvar === null ? "-" : format(row.gvarAgainstHvar)} | ${cell("hvarRound")} | ${cell("hvarExact")} | ${cell("gvarRound")} | ${cell("gvarExact")} | ${cell("componentRound")} | ${row.best ?? "-"} |`;
     }),
   ];
-  console.log(lines.join("\n"));
+  printer.line(lines.join("\n"));
   const stepSummary = process.env["GITHUB_STEP_SUMMARY"];
   if (stepSummary !== undefined) appendFileSync(stepSummary, `${lines.join("\n")}\n`);
 }

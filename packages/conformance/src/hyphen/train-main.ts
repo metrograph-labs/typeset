@@ -14,6 +14,10 @@ import { hyphenate as shipped } from "@mark1russell7/typeset/hyphen/en-us";
 import { pinnedBytes, sha256Of } from "../pinned.ts";
 import { hyphenFiles, placesOf, tugboatExceptions } from "./sources.ts";
 import { compareSets, levelAnswers, listedForms, patgenPatterns, ratesOf, splitForms, texExceptionForms, translateFile, wordCounts, type TrainParams } from "./train.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, patgen: { type: "string" }, out: { type: "string" }, runs: { type: "string" }, write: { type: "boolean" } } });
 if (values.folder === undefined || values.patgen === undefined) throw new Error("give --folder and --patgen");
@@ -72,8 +76,8 @@ const verdict = {
   tugboatConfirmed: record.tugboat.candidate.confirmed >= record.tugboat.baseline.confirmed,
 };
 const scored = { ...record, verdict: { ...verdict, pass: Object.values(verdict).every(Boolean) } };
-for (const { level, patterns: count, log } of levels) console.log(`level ${level}: ${count} patterns. ${log}`);
-console.log(JSON.stringify({ heldOut: record.heldOut, tugboat: record.tugboat, verdict: scored.verdict }, null, 2));
+for (const { level, patterns: count, log } of levels) printer.line(`level ${level}: ${count} patterns. ${log}`);
+printer.line(JSON.stringify({ heldOut: record.heldOut, tugboat: record.tugboat, verdict: scored.verdict }, null, 2));
 
 const patternText = `${patterns.split(" ").join("\n")}\n`;
 const recordText = `${JSON.stringify(scored, null, 2)}\n`;
@@ -89,5 +93,5 @@ if (values.write === true) {
 const problems: string[] = [];
 if (!existsSync(paths.patterns) || readFileSync(paths.patterns, "utf8") !== patternText) problems.push("the committed patterns differ from the patterns of a new training");
 if (!existsSync(paths.record) || readFileSync(paths.record, "utf8") !== recordText) problems.push("the committed record differs from the record of a new training");
-for (const problem of problems) console.error(problem);
+for (const problem of problems) printer.error(problem);
 if (problems.length > 0) process.exitCode = 1;

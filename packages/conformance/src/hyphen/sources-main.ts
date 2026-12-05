@@ -7,6 +7,10 @@ import { mkdirSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { pinnedBytes } from "../pinned.ts";
 import { hyphenFiles, placesOf, tugboatExceptions, webster1913, type WordList } from "./sources.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { folder: { type: "string" } } });
 if (values.folder === undefined) throw new Error("give --folder");
@@ -22,5 +26,5 @@ const files: readonly (readonly [string, WordList])[] = [
 ];
 for (const [name, list] of files) {
   const bytes = await pinnedBytes(folder, name, placesOf(list), list.sha256);
-  console.log(`${name}: ${String(bytes.length)} bytes, SHA-256 ${list.sha256}`);
+  printer.line(`${name}: ${String(bytes.length)} bytes, SHA-256 ${list.sha256}`);
 }

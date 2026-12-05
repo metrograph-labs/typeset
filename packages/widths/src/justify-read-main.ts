@@ -8,6 +8,10 @@
 import { writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { chromium, type Page } from "playwright";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({
   options: { url: { type: "string", default: "https://metrograph-labs.github.io/typeset/" }, out: { type: "string" } },
@@ -156,12 +160,12 @@ try {
   ];
   writeFileSync(values.out, `${JSON.stringify({ schema: "typeset-justify-read/1", url, browser: browser.version(), tolerance, checks: pageChecks, failed, options, sets, errors, reads }, null, 2)}\n`);
   for (const read of reads) {
-    console.log(
+    printer.line(
       `${read.language} ${read.kind} ${read.width} px: total fit ${read.fit.lines} lines, worst ${read.fit.worst}, ${read.fit.hyphens} hyphens` +
         ` | greedy ${read.greedy.lines} lines, worst ${read.greedy.worst}, ${read.greedy.hyphens} hyphens | largest width difference ${read.deviation.fit.toFixed(2)} px`,
     );
   }
-  console.log(`${sets.length} rows in the table of the sets, ${errors.length} page errors, ${failed.length} failed checks: ${failed.join(", ")}`);
+  printer.line(`${sets.length} rows in the table of the sets, ${errors.length} page errors, ${failed.length} failed checks: ${failed.join(", ")}`);
   if (failed.length > 0) process.exitCode = 1;
 } finally {
   await browser.close();

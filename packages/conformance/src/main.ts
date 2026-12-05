@@ -19,6 +19,10 @@ import { parseTests, scoreTests, type Score } from "./parse.ts";
 import { pinnedBytes } from "./pinned.ts";
 import { fileUrl, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
 import { bidiTableSource, makeBidiTable, makeTable, tableSource } from "./tables.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, out: { type: "string" }, write: { type: "boolean" } } });
 if (values.folder === undefined) throw new Error("give the folder of the Unicode files with --folder");
@@ -129,9 +133,9 @@ const lines = [
     return Object.entries(reference.full.rules).map(([rule, full]) => `| \`${name}\` | \`${rule}\` | ${reference.sample[rule]!.defects} | ${full.defects} | ${reference.full.words} | ${reference.sample[rule]!.pinnedDefects}, ${full.pinnedDefects} | ${full.conflicts.length} | ${reference.layer} |`);
   }),
 ];
-console.log(lines.join("\n"));
+printer.line(lines.join("\n"));
 const summary = process.env["GITHUB_STEP_SUMMARY"];
 if (summary) appendFileSync(summary, `${lines.join("\n")}\n`);
 
-for (const problem of problems) console.error(problem);
+for (const problem of problems) printer.error(problem);
 if (problems.length > 0) process.exitCode = 1;

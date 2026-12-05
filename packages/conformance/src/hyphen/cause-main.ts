@@ -15,6 +15,10 @@ import { hyphenate as shipped } from "@mark1russell7/typeset/hyphen/en-us";
 import { pinnedBytes } from "../pinned.ts";
 import { hyphenFiles, placesOf, tugboatExceptions, webster1913 } from "./sources.ts";
 import { compareSets, formHook, listedForms, patgenPatterns, sharedForms, texExceptionForms, websterEntries, wordCounts, type TrainParams } from "./train.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, out: { type: "string" }, runs: { type: "string" }, write: { type: "boolean" } } });
 if (values.folder === undefined) throw new Error("give --folder");
@@ -65,10 +69,10 @@ const record = {
   webster: { trained: compare(websterShared, trained, "webster/trained"), moby: compare(websterShared, mobyHook, "webster/moby") },
 };
 const recordText = `${JSON.stringify(record, null, 2)}\n`;
-console.log(recordText);
+printer.line(recordText);
 if (values.out !== undefined) writeFileSync(join(values.out, "en-us-cause.json"), recordText);
 if (values.write === true) writeFileSync(paths.record, recordText);
 if (!existsSync(paths.record) || readFileSync(paths.record, "utf8") !== recordText) {
-  console.error("the committed record differs from a new record");
+  printer.error("the committed record differs from a new record");
   process.exitCode = 1;
 }

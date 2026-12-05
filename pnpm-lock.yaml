@@ -270,6 +270,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.2
         version: 0.2.42
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
       '@mark1russell7/typeset':
         specifier: workspace:*
         version: link:../typeset
@@ -370,6 +373,9 @@ importers:
       '@mark1russell7/layout-contract':
         specifier: ^0.12.0
         version: 0.12.1
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -406,6 +412,9 @@ importers:
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.2
         version: 0.2.42
+      '@mark1russell7/text':
+        specifier: ^0.0.33
+        version: 0.0.33
       '@mark1russell7/typeset':
         specifier: workspace:*
         version: link:../typeset

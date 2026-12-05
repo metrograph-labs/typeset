@@ -6,6 +6,7 @@
 import { generateSample, type LengthClass, type ScriptId } from "@typeset/corpus";
 import { createMeasurer, layoutText, TEXT_UNITS } from "@mark1russell7/layout-contract/text";
 import { balanced, greedy, knuthPlass, linesOf, paragraphOf, raggedness, spread, worstRatio, type Breaker, type Paragraph } from "../breaking.ts";
+import { createPrinter } from "@mark1russell7/text/print";
 
 /** The scripts, the length classes and the wrap widths of the report, as the prediction `typeset-t3-breakers` gives them. */
 export const reportScripts: readonly ScriptId[] = ["latin", "latin-extended", "greek", "cyrillic"];
@@ -128,8 +129,9 @@ export function justifyReport(seed = justifySeed, perScript = justifyPerScript):
 }
 
 if (import.meta.main) {
-  console.log(JSON.stringify(justifyReport(), null, 2));
+  const printer = createPrinter({ out: process.stdout, err: process.stderr });
+  printer.line(JSON.stringify(justifyReport(), null, 2));
   const result = report();
-  console.log(JSON.stringify(result, null, 2));
-  console.log(`parity ${(result.parity / result.cases).toFixed(4)}, total fit not worse ${(result.totalFitNotWorse / result.totalFitCases).toFixed(4)}, median reduction ${result.totalFitMedianReduction.toFixed(4)}, balanced same count ${(result.balancedSameCount / result.cases).toFixed(4)}, balanced not wider ${(result.balancedNotWider / result.cases).toFixed(4)}`);
+  printer.line(JSON.stringify(result, null, 2));
+  printer.line(`parity ${(result.parity / result.cases).toFixed(4)}, total fit not worse ${(result.totalFitNotWorse / result.totalFitCases).toFixed(4)}, median reduction ${result.totalFitMedianReduction.toFixed(4)}, balanced same count ${(result.balancedSameCount / result.cases).toFixed(4)}, balanced not wider ${(result.balancedNotWider / result.cases).toFixed(4)}`);
 }

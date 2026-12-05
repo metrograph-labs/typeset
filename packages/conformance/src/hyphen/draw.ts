@@ -17,6 +17,10 @@ import { hintGroup, hintGroups, type GroupCount, type HintFile, type HintGroup }
 import { parseLexique } from "./lexique.ts";
 import { hyphenFiles } from "./sources.ts";
 import { hintedEntries } from "./wikitext.ts";
+import { createPrinter } from "@mark1russell7/text/print";
+
+/** The lines of the script for the person who runs it. */
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 /** The seed and the size of each sample. */
 const seed = 14;
@@ -65,7 +69,7 @@ function lemmaSample(entries: ReadonlyMap<string, WiktionaryEntry>, name: string
 /** This function writes a sample of words, sorted and on one line. */
 function writeSample(data: string, language: string, sample: readonly string[], of: number): void {
   writeFileSync(join(data, `${language}.txt`), `${sample.join(" ")}\n`);
-  console.log(`${language}: ${sample.length} of ${of} words`);
+  printer.line(`${language}: ${sample.length} of ${of} words`);
 }
 
 /** This function draws the sample of `es` from its lemmas, and the file of the hints from the pages dump. */
@@ -92,7 +96,7 @@ async function spanish(folder: string, data: string): Promise<void> {
     inMain: main.map((form) => form.replaceAll("-", "")).filter((word) => hints.has(word)),
   };
   writeFileSync(join(data, "es-hints.json"), `${JSON.stringify(record, null, 1)}\n`);
-  console.log(`es: ${record.sample.length} hinted forms of ${record.counts.lemmas} lemmas and ${record.counts.entries} entries`);
+  printer.line(`es: ${record.sample.length} hinted forms of ${record.counts.lemmas} lemmas and ${record.counts.entries} entries`);
 }
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, language: { type: "string" } } });
@@ -120,5 +124,5 @@ for (const language of chosen) {
   const rules = referenceRules["fr"]!;
   const read = sample.map((entry) => entry.replaceAll("-", "")).filter(rules.reads);
   writeFileSync(join(data, rules.forms), `${read.map((word) => [word, ...(french.phonetic.get(word) ?? [])].join(" ")).join("\n")}\n`);
-  console.log(`fr: the forms of ${read.length} words`);
+  printer.line(`fr: the forms of ${read.length} words`);
 }

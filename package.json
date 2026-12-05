@@ -39,5 +39,13 @@
     "publint": "^0.3.25",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "conventions": {
+    "rules": {
+      "no-console": {
+        "baseline": 0,
+        "reason": "The source has no console call: the output of each script goes to the printer of @mark1russell7/text/print. A baseline of 0 holds it."
+      }
+    }
   }
 }
