@@ -1,5 +1,13 @@
 # Changes of `@mark1russell7/typeset`
 
+## 0.8.2
+
+### Patch Changes
+
+- 278c249: The script part of the breaking report prints its lines with the printer of `@mark1russell7/text/print`.
+  The report is not in the published files, so the code of the package does not change.
+  The package gets `@mark1russell7/text` as a devDependency.
+
 ## 0.8.1
 
 An automated dependency update changes the shipped files, so this PATCH ships them.
