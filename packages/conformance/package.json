@@ -23,7 +23,7 @@
   "dependencies": {
     "@mark1russell7/rigor-generators": "^0.2.0",
     "@mark1russell7/rigor-statistics": "^0.2.2",
-    "@mark1russell7/text": "^0.0.36",
+    "@mark1russell7/text": "^0.0.37",
     "@mark1russell7/typeset": "workspace:*",
     "esbuild": "^0.28.2"
   },
