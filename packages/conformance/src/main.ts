@@ -16,8 +16,8 @@ import { classOf, offsetsOf, unlistedFailures, type Reasons } from "./check.ts";
 import { hyphenGate } from "./hyphen/gate.ts";
 import { hyphenUrl } from "./hyphen/sources.ts";
 import { parseTests, scoreTests, type Score } from "./parse.ts";
-import { pinnedBytes } from "./pinned.ts";
-import { fileUrl, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
+import { pinnedOrExit } from "./pinned.ts";
+import { fileName, fileUrl, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
 import { bidiTableSource, makeBidiTable, makeTable, tableSource } from "./tables.ts";
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, out: { type: "string" }, write: { type: "boolean" } } });
@@ -28,10 +28,10 @@ const tablePath = join(here, "..", "..", "typeset", "src", "segmentation", "line
 const bidiTablePath = join(here, "..", "..", "typeset", "src", "bidi", "table.ts");
 
 /** This function gives the text of a pinned file. It downloads the file when the folder does not have the correct bytes. */
-const pinnedText = async (name: string, url: string, sha: string): Promise<string> => (await pinnedBytes(folder, name, url, sha)).toString("utf8");
+const pinnedText = async (name: string, url: string, sha: string): Promise<string> => (await pinnedOrExit(folder, name, { url, sha256: sha })).toString("utf8");
 
 /** This function gives the text of a file of the Unicode Character Database. */
-const textOf = (file: UnicodeFile): Promise<string> => pinnedText(file.path.replace(/^.*\//u, ""), fileUrl(file), file.sha256);
+const textOf = (file: UnicodeFile): Promise<string> => pinnedText(fileName(file), fileUrl(file), file.sha256);
 
 mkdirSync(folder, { recursive: true });
 const table = tableSource(makeTable(await textOf(propertyFiles.lineBreak), await textOf(propertyFiles.eastAsianWidth)), unicodeVersion);

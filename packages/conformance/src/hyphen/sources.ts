@@ -12,6 +12,11 @@ export interface WordList {
   readonly url: string;
   /** The SHA-256 of the file that gave the sample in `data/hyphen`. */
   readonly sha256: string;
+  /**
+   * These URLs give the same bytes as `url`. A download tries them first: Project Gutenberg asks each automated download to use a
+   * mirror. The SHA-256 of each read decides, so a mirror cannot change a result.
+   */
+  readonly mirrors?: readonly string[];
   /** The terms of the list. */
   readonly license: string;
   /** This value is `true` when the list does not come from the project of the patterns. */
@@ -68,6 +73,7 @@ export const hyphenFiles: readonly HyphenFile[] = [
     list: {
       name: "Moby Hyphenator II",
       url: "https://www.gutenberg.org/files/3204/files/mhyph.txt",
+      mirrors: ["https://mirrors.xmission.com/gutenberg/3/2/0/3204/files/mhyph.txt", "https://gutenberg.pglaf.org/3/2/0/3204/files/mhyph.txt"],
       sha256: "eeb30474c86b8af3469035ec1a0913e35905325ca885290db9dfed9881e230ac",
       license: "public domain",
       independent: true,
@@ -135,6 +141,10 @@ export const hyphenFiles: readonly HyphenFile[] = [
 export const tugboatExceptions: WordList = {
   name: "TUGboat hyphenation exceptions for US English (ushyphex.tex, 2021)",
   url: "https://mirrors.ctan.org/info/digests/tugboat/hyphenex/ushyphex.tex",
+  mirrors: [
+    "https://mirrors.mit.edu/CTAN/info/digests/tugboat/hyphenex/ushyphex.tex",
+    "https://ctan.math.utah.edu/ctan/tex-archive/info/digests/tugboat/hyphenex/ushyphex.tex",
+  ],
   sha256: "9392bd6e14b2f34ebc31d2ba4eddb7d1266bf563bfd89c6161f63cfd7f00ef5c",
   license: "free use, change and distribution, by the notice of the TeX Users Group",
   independent: true,
@@ -148,9 +158,27 @@ export const tugboatExceptions: WordList = {
 export const webster1913: WordList = {
   name: "Webster's Unabridged Dictionary of 1913 (Project Gutenberg 29765)",
   url: "https://www.gutenberg.org/files/29765/29765-0.txt",
+  mirrors: ["https://mirrors.xmission.com/gutenberg/2/9/7/6/29765/29765-0.txt", "https://gutenberg.pglaf.org/2/9/7/6/29765/29765-0.txt"],
   sha256: "4d9c7a6f3b27add378aea8db3afc4d9190c2f4a6bd4341755b514155ab91873a",
   license: "public domain",
   independent: true,
+};
+
+/** A file that the jobs Train en-us and Cause en-us download: its name in the folder of the run, and its word list. */
+export interface TrainDownload {
+  readonly file: string;
+  readonly list: WordList;
+}
+
+/**
+ * The files that the jobs Train en-us and Cause en-us download. The workflow Pinned files keeps them in the cache of the Actions, so
+ * a run of a pull request reads them from the cache. Each read checks the SHA-256 of the file, so a file from the cache cannot change a
+ * result.
+ */
+export const trainDownloads: Readonly<Record<"moby" | "tugboat" | "webster", TrainDownload>> = {
+  moby: { file: "mhyph.txt", list: hyphenFiles.find((file) => file.language === "en-us")!.list },
+  tugboat: { file: "ushyphex.tex", list: tugboatExceptions },
+  webster: { file: "webster-1913.txt", list: webster1913 },
 };
 
 /** This function gives the URL of a pattern file at the pinned commit. */
