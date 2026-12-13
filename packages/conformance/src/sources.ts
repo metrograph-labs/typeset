@@ -25,6 +25,11 @@ export const propertyFiles: Readonly<Record<"lineBreak" | "eastAsianWidth" | "bi
 };
 
 /** This function gives the URL of a file of the pinned version. */
+/** This function gives the name of a file of the Unicode Character Database in the folder of a command: the last part of its path. */
+export function fileName(file: UnicodeFile): string {
+  return file.path.replace(/^.*\//u, "");
+}
+
 export function fileUrl(file: UnicodeFile): string {
   return `https://www.unicode.org/Public/${unicodeVersion}/ucd/${file.path}`;
 }
