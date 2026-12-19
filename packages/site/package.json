@@ -8,17 +8,19 @@
   "description": "The GitHub Pages site of typeset: the font tables measure text in your browser, against canvas measureText, with the error per script, font and platform.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/kpi.ts",
     "preview": "vite preview",
     "snapshot": "node scripts/snapshot.ts",
     "breakers": "node scripts/breakers-response.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "kpi": "node scripts/kpi.ts"
   },
   "dependencies": {
     "@mark1russell7/rigor-statistics": "^0.2.2",
     "@mark1russell7/site-pages": "^0.9.2",
+    "@mark1russell7/text": "^0.0.38",
     "@mark1russell7/typeset": "workspace:*",
     "@typeset/conformance": "workspace:*",
     "@typeset/corpus": "workspace:*",
