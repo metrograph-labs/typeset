@@ -1,5 +1,11 @@
 # Changes of `@mark1russell7/typeset`
 
+## 0.8.3
+
+### Patch Changes
+
+- b07c23a: The package comes from a build with newer versions of the build tools. Its API does not change.
+
 ## 0.8.2
 
 ### Patch Changes
