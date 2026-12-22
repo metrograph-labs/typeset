@@ -35,7 +35,7 @@ The build writes `kpi.json` into `dist`, in the format `kpi/1` of `@mark1russell
 - `unicode-files-at-100` counts the official test files of Unicode at 100 % in `data/conformance.json`.
 - `arms-within-bound` counts the arms of `data/ci-snapshot.json` where each cell of the engine summary is at most 1.28 in 1/64 px.
 - The time of `arms-within-bound` is the time of its fonts run. The time of `unicode-files-at-100` is the time of the commit of its record.
-- The time of the file is the newest of these times, never the time of the build. A shallow clone stops the build, because git then gives a wrong time.
+- The time of the file is the newest of these times, not the time of the build. A shallow clone stops the build, because git then gives a wrong time.
 - The build stops when the file is missing or has no measure with a time. Do not commit `kpi.json`.
 
 ## Commands
