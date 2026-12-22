@@ -5,6 +5,7 @@
  *
  * With `--write`, the command writes the record `data/hyphen/en-us-cause.json`.
  * Without it, the command exits with 1 when a new record differs from the committed record. A workflow in CI starts it.
+ * When no host gives a list, the command ends with 0 and the warning "no read". With `--write`, it ends with 1.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,8 +13,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { hyphenator } from "@mark1russell7/typeset/hyphen";
 import { hyphenate as shipped } from "@mark1russell7/typeset/hyphen/en-us";
-import { pinnedBytes } from "../pinned.ts";
-import { hyphenFiles, placesOf, tugboatExceptions, webster1913 } from "./sources.ts";
+import { pinnedReader } from "../pinned.ts";
+import { hyphenFiles, tugboatExceptions, webster1913 } from "./sources.ts";
 import { compareSets, formHook, listedForms, patgenPatterns, sharedForms, texExceptionForms, websterEntries, wordCounts, type TrainParams } from "./train.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
@@ -31,9 +32,10 @@ const { left, right } = params;
 mkdirSync(folder, { recursive: true });
 
 const moby = hyphenFiles.find((file) => file.language === "en-us")!.list;
-const mobyText = (await pinnedBytes(folder, "mhyph.txt", placesOf(moby), moby.sha256)).toString("latin1");
-const tugText = (await pinnedBytes(folder, "ushyphex.tex", placesOf(tugboatExceptions), tugboatExceptions.sha256)).toString("utf8");
-const websterText = (await pinnedBytes(folder, "webster-1913.txt", placesOf(webster1913), webster1913.sha256)).toString("utf8");
+const read = pinnedReader(folder, { title: "Cause en-us", gate: values.write !== true, record: values.out === undefined ? undefined : join(values.out, "no-read.json") });
+const mobyText = (await read("mhyph.txt", moby)).toString("latin1");
+const tugText = (await read("ushyphex.tex", tugboatExceptions)).toString("utf8");
+const websterText = (await read("webster-1913.txt", webster1913)).toString("utf8");
 
 const mobyForms = listedForms(mobyText.split(/\r?\n/u).filter((line) => /^[a-z¥]+$/u.test(line)).map((line) => line.replaceAll("¥", "-"))).forms;
 const tugForms = texExceptionForms(tugText).forms;

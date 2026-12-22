@@ -3,6 +3,8 @@
  * break functions and the bidi resolver. It exits with 1 when a failed test has no reason in `data/reasons.json`.
  * `docs/UNICODE.md` tells the rule. The command also holds the gate of the language sets of `./hyphen`. `docs/HYPHENATION.md`
  * tells that rule.
+ *
+ * When no host gives a pinned file, the command has no score. It ends with 0 and the warning "no read". With `--write`, it ends with 1.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +18,7 @@ import { classOf, offsetsOf, unlistedFailures, type Reasons } from "./check.ts";
 import { hyphenGate } from "./hyphen/gate.ts";
 import { hyphenUrl } from "./hyphen/sources.ts";
 import { parseTests, scoreTests, type Score } from "./parse.ts";
-import { pinnedBytes } from "./pinned.ts";
+import { pinnedReader } from "./pinned.ts";
 import { fileUrl, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
 import { bidiTableSource, makeBidiTable, makeTable, tableSource } from "./tables.ts";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -31,8 +33,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const tablePath = join(here, "..", "..", "typeset", "src", "segmentation", "line-table.ts");
 const bidiTablePath = join(here, "..", "..", "typeset", "src", "bidi", "table.ts");
 
-/** This function gives the text of a pinned file. It downloads the file when the folder does not have the correct bytes. */
-const pinnedText = async (name: string, url: string, sha: string): Promise<string> => (await pinnedBytes(folder, name, url, sha)).toString("utf8");
+/** This function gives the bytes of a pinned file. It downloads the file when the folder does not have the correct bytes. */
+const read = pinnedReader(folder, { title: "Unicode conformance", gate: values.write !== true, record: values.out });
+
+/** This function gives the text of a pinned file. */
+const pinnedText = async (name: string, url: string, sha256: string): Promise<string> => (await read(name, { url, sha256 })).toString("utf8");
 
 /** This function gives the text of a file of the Unicode Character Database. */
 const textOf = (file: UnicodeFile): Promise<string> => pinnedText(file.path.replace(/^.*\//u, ""), fileUrl(file), file.sha256);
