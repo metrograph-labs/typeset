@@ -263,6 +263,8 @@ The layer does not remove a conflict. The record lists each word with a conflict
 
 The gate counts the defects on the sample and on all of Lexique 3.83 at each run. It downloads `Lexique383.tsv` from <https://www.lexique.org/databases/Lexique383/Lexique383.tsv> and examines its SHA-256. The counts are in the field `reference` of the record.
 
+When no host gives a pinned file, the gate and the training show "no read". `docs/UNICODE.md` tells the rule. With `--write`, the command fails.
+
 The exception layer corrects each defect of the pinned set. The file `data/hyphen/fr-layer.json` gives one entry for each lowercase word of Lexique with a defect. The entry gives the hyphens of the pinned set without the defects. It also gives the rules, the syllables and the phonetic forms of the word as evidence.
 
 The module of `fr` holds the entries as exceptions. The gate makes the layer from the pinned set at each run. An update of the TeX set thus removes each entry that it corrects.

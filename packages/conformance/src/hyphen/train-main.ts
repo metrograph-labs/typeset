@@ -3,6 +3,8 @@
  * shipped set on the held-out half and on the TUGboat exceptions. The field `--folder` keeps the downloads and the work files,
  * and `--patgen` names the program. With `--write`, the command writes the patterns and the record in `data/hyphen`. Without
  * it, the command exits with 1 when a new run differs from the committed files. A workflow in CI starts it.
+ *
+ * When no host gives a list, the command ends with 0 and the warning "no read". With `--write`, it ends with 1.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,8 +13,8 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { hyphenator } from "@mark1russell7/typeset/hyphen";
 import { hyphenate as shipped } from "@mark1russell7/typeset/hyphen/en-us";
-import { pinnedBytes, sha256Of } from "../pinned.ts";
-import { hyphenFiles, placesOf, tugboatExceptions } from "./sources.ts";
+import { pinnedReader, sha256Of } from "../pinned.ts";
+import { hyphenFiles, tugboatExceptions } from "./sources.ts";
 import { compareSets, levelAnswers, listedForms, patgenPatterns, ratesOf, splitForms, texExceptionForms, translateFile, wordCounts, type TrainParams } from "./train.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
@@ -29,8 +31,9 @@ const runs = Number(values.runs ?? 10000);
 mkdirSync(folder, { recursive: true });
 
 const moby = hyphenFiles.find((file) => file.language === "en-us")!.list;
-const mobyText = (await pinnedBytes(folder, "mhyph.txt", placesOf(moby), moby.sha256)).toString("latin1");
-const tugText = (await pinnedBytes(folder, "ushyphex.tex", placesOf(tugboatExceptions), tugboatExceptions.sha256)).toString("utf8");
+const read = pinnedReader(folder, { title: "Train en-us", gate: values.write !== true, record: values.out === undefined ? undefined : join(values.out, "no-read.json") });
+const mobyText = (await read("mhyph.txt", moby)).toString("latin1");
+const tugText = (await read("ushyphex.tex", tugboatExceptions)).toString("utf8");
 
 // The forms of Moby: each single word in lowercase, with a hyphen at each place. draw.ts uses the same filter.
 const listed = listedForms(mobyText.split(/\r?\n/u).filter((line) => /^[a-z¥]+$/u.test(line)).map((line) => line.replaceAll("¥", "-")));

@@ -6,6 +6,10 @@ The subpath `@mark1russell7/typeset/segmentation` gives the break positions of U
 
 - The gate pins Unicode 17.0.0. `packages/conformance/src/sources.ts` has the version and the SHA-256 of each file.
 - A file with a different SHA-256 stops the gate.
+- The download of a file is `polite-crawler/pinned`. It repeats a request after the backoff of the host, and it tries each mirror.
+- When no host gives a file, the gate has no score. The job shows the warning "no read", which is not a pass and not a failure of the change.
+- The record of the job then has the schema `typeset-no-read/1` and each try. Start the job again to get a score.
+- When the origin gives a different SHA-256, or has no such file, the pin is wrong. Then the job fails.
 - A failed test stops the gate if `packages/conformance/data/reasons.json` has no reason for it.
 - The gate also stops if the runtime has a different Unicode version.
 - The gate also stops if `line-table.ts` or `bidi/table.ts` differs from the table of the property files.

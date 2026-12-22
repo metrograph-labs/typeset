@@ -10,7 +10,7 @@ export interface WordList {
   readonly name: string;
   /** The place of the list. */
   readonly url: string;
-  /** Other places of the same file, in the order of the tries after `url`. The SHA-256 holds each place to the same bytes. */
+  /** Other places of the same file, in the order of the tries. The download tries `url` last. The SHA-256 holds each place to the same bytes. */
   readonly mirrors?: readonly string[];
   /** The SHA-256 of the file that gave the sample in `data/hyphen`. */
   readonly sha256: string;
@@ -157,11 +157,6 @@ export const webster1913: WordList = {
   license: "public domain",
   independent: true,
 };
-
-/** This function gives the places of a word list in the order of the tries: `url`, then each place of `mirrors`. */
-export function placesOf(list: WordList): readonly string[] {
-  return [list.url, ...(list.mirrors ?? [])];
-}
 
 /** This function gives the origin of a word list for a record: each field but `mirrors`, in the order of the record. */
 export function originOf(list: WordList): Omit<WordList, "mirrors"> {
