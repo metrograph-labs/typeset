@@ -185,33 +185,33 @@ export declare function visualIndexes({ levels, paragraphs }: ResolvedBidi): num
 export declare function visualOrder<T>(items: readonly T[], levels: readonly number[]): T[];
 
 ### build/chunks/breaking.d.ts#BalancedOptions
-interface BalancedOptions {
+export interface BalancedOptions {
   readonly steps?: number;
 }
 
 ### build/chunks/breaking.d.ts#Breaker
-interface Breaker {
+export interface Breaker {
   readonly name: string;
   breaks(paragraph: Paragraph, width: number): number[];
 }
 
 ### build/chunks/breaking.d.ts#TotalFitOptions
-interface TotalFitOptions {
+export interface TotalFitOptions {
   readonly linePenalty?: number;
   readonly flaggedCost?: number;
 }
 
 ### build/chunks/breaking.d.ts#adjustmentRatios
-declare function adjustmentRatios(paragraph: Paragraph, lines: readonly Line[], width: number): number[];
+export declare function adjustmentRatios(paragraph: Paragraph, lines: readonly Line[], width: number): number[];
 
 ### build/chunks/breaking.d.ts#balanced
-declare const balanced: Breaker;
+export declare const balanced: Breaker;
 
 ### build/chunks/breaking.d.ts#balancedBreaker
-declare function balancedBreaker(options?: BalancedOptions): Breaker;
+export declare function balancedBreaker(options?: BalancedOptions): Breaker;
 
 ### build/chunks/breaking.d.ts#breakers
-declare const breakers: Readonly<Record<"greedy" | "total-fit" | "balanced", Breaker>>;
+export declare const breakers: Readonly<Record<"greedy" | "total-fit" | "balanced", Breaker>>;
 
 ### build/chunks/breaking.d.ts#breaking_d_exports
 declare namespace breaking_d_exports {
@@ -219,28 +219,28 @@ declare namespace breaking_d_exports {
 }
 
 ### build/chunks/breaking.d.ts#greedy
-declare const greedy: Breaker;
+export declare const greedy: Breaker;
 
 ### build/chunks/breaking.d.ts#knuthPlass
-declare const knuthPlass: Breaker;
+export declare const knuthPlass: Breaker;
 
 ### build/chunks/breaking.d.ts#raggedness
-declare function raggedness(lines: readonly Line[], width: number): number;
+export declare function raggedness(lines: readonly Line[], width: number): number;
 
 ### build/chunks/breaking.d.ts#spread
-declare function spread(lines: readonly Line[]): number;
+export declare function spread(lines: readonly Line[]): number;
 
 ### build/chunks/breaking.d.ts#totalFit
-declare function totalFit(options?: TotalFitOptions): Breaker;
+export declare function totalFit(options?: TotalFitOptions): Breaker;
 
 ### build/chunks/breaking.d.ts#worstRatio
-declare function worstRatio(paragraph: Paragraph, lines: readonly Line[], width: number): number;
+export declare function worstRatio(paragraph: Paragraph, lines: readonly Line[], width: number): number;
 
 ### build/chunks/engines.d.ts#EngineName
-type EngineName = keyof typeof engines;
+export type EngineName = keyof typeof engines;
 
 ### build/chunks/engines.d.ts#EngineRules
-interface EngineRules {
+export interface EngineRules {
   readonly deltas: "round" | "exact";
   readonly metrics: "own" | "component";
   readonly rounding: "exact" | "pixel";
@@ -248,17 +248,17 @@ interface EngineRules {
 }
 
 ### build/chunks/engines.d.ts#engines
-declare const engines: {
+export declare const engines: {
   readonly freetype: EngineRules;
   readonly coretext: EngineRules;
   readonly directwrite: EngineRules;
 };
 
 ### build/chunks/engines.d.ts#isEngineName
-declare function isEngineName(name: string): name is EngineName;
+export declare function isEngineName(name: string): name is EngineName;
 
 ### build/chunks/font.d.ts#Axis
-interface Axis {
+export interface Axis {
   readonly tag: string;
   readonly min: number;
   readonly default: number;
@@ -266,7 +266,7 @@ interface Axis {
 }
 
 ### build/chunks/font.d.ts#Font
-interface Font {
+export interface Font {
   readonly epoch: string;
   readonly unitsPerEm: number;
   readonly axes: readonly Axis[];
@@ -286,10 +286,10 @@ interface Font {
 }
 
 ### build/chunks/font.d.ts#Instance
-type Instance = Readonly<Record<string, number>>;
+export type Instance = Readonly<Record<string, number>>;
 
 ### build/chunks/font.d.ts#MeasureOptions
-interface MeasureOptions {
+export interface MeasureOptions {
   readonly script?: string;
   readonly rounding?: "exact" | "pixel";
   readonly kerning?: boolean;
@@ -301,7 +301,7 @@ interface MeasureOptions {
 }
 
 ### build/chunks/font.d.ts#ReadOptions
-interface ReadOptions {
+export interface ReadOptions {
   readonly decompress?: Decompress;
   readonly instance?: Instance;
   readonly deltas?: "round" | "exact";
@@ -310,35 +310,35 @@ interface ReadOptions {
 }
 
 ### build/chunks/font.d.ts#defaultFeatures
-declare const defaultFeatures: readonly string[];
+export declare const defaultFeatures: readonly string[];
 
 ### build/chunks/font.d.ts#glyphAdvances
-declare function glyphAdvances(font: Font, text: string, options?: MeasureOptions): {
+export declare function glyphAdvances(font: Font, text: string, options?: MeasureOptions): {
   glyphs: number[];
   advances: number[];
 };
 
 ### build/chunks/font.d.ts#measureWidth
-declare function measureWidth(font: Font, text: string, size: number, options?: MeasureOptions): number;
+export declare function measureWidth(font: Font, text: string, size: number, options?: MeasureOptions): number;
 
 ### build/chunks/font.d.ts#readFont
-declare function readFont(bytes: Uint8Array, options?: ReadOptions): Font;
+export declare function readFont(bytes: Uint8Array, options?: ReadOptions): Font;
 
 ### build/chunks/font.d.ts#shapingWords
-declare function shapingWords(text: string): string[];
+export declare function shapingWords(text: string): string[];
 
 ### build/chunks/fonts.d.ts#ShapingRisk
-interface ShapingRisk {
+export interface ShapingRisk {
   readonly code: ShapingRiskCode;
   readonly index: number;
   readonly length: number;
 }
 
 ### build/chunks/fonts.d.ts#ShapingRiskCode
-type ShapingRiskCode = "missing-glyph" | "unshaped-script" | "emoji-zwj" | "variation-selector" | "keycap" | "flag" | "tag" | "positioning";
+export type ShapingRiskCode = "missing-glyph" | "unshaped-script" | "emoji-zwj" | "variation-selector" | "keycap" | "flag" | "tag" | "positioning";
 
 ### build/chunks/fonts.d.ts#WidthBound
-interface WidthBound {
+export interface WidthBound {
   readonly advance: number;
   readonly kerning: number;
   readonly glyphs: number;
@@ -351,13 +351,13 @@ declare namespace fonts_d_exports {
 }
 
 ### build/chunks/fonts.d.ts#shapingRisks
-declare function shapingRisks(font: Font, text: string, options?: MeasureOptions): ShapingRisk[];
+export declare function shapingRisks(font: Font, text: string, options?: MeasureOptions): ShapingRisk[];
 
 ### build/chunks/fonts.d.ts#widthBound
-declare function widthBound(font: Font, characters: string, options?: MeasureOptions): WidthBound;
+export declare function widthBound(font: Font, characters: string, options?: MeasureOptions): WidthBound;
 
 ### build/chunks/hyphen.d.ts#HyphenSource
-interface HyphenSource {
+export interface HyphenSource {
   readonly language: string;
   readonly file: string;
   readonly commit: string;
@@ -373,7 +373,7 @@ interface HyphenSource {
 }
 
 ### build/chunks/hyphen.d.ts#PatternSet
-interface PatternSet {
+export interface PatternSet {
   readonly patterns: string;
   readonly exceptions: string;
   readonly left: number;
@@ -381,13 +381,13 @@ interface PatternSet {
 }
 
 ### build/chunks/hyphen.d.ts#hyphenator
-declare function hyphenator(set: PatternSet): (word: string) => readonly number[];
+export declare function hyphenator(set: PatternSet): (word: string) => readonly number[];
 
 ### build/chunks/measurer.d.ts#AdvanceFn
-type AdvanceFn = (text: string, font: string) => number;
+export type AdvanceFn = (text: string, font: string) => number;
 
 ### build/chunks/measurer.d.ts#FontAdvanceOptions
-interface FontAdvanceOptions {
+export interface FontAdvanceOptions {
   readonly faces: readonly FontFace[];
   readonly engine?: EngineName | EngineRules;
   readonly shaping?: "dom" | "canvas";
@@ -395,7 +395,7 @@ interface FontAdvanceOptions {
 }
 
 ### build/chunks/measurer.d.ts#FontFace
-interface FontFace {
+export interface FontFace {
   readonly family: string;
   readonly data: Uint8Array;
   readonly weight?: number | readonly [number, number];
@@ -404,7 +404,7 @@ interface FontFace {
 }
 
 ### build/chunks/measurer.d.ts#FontSpec
-interface FontSpec {
+export interface FontSpec {
   readonly style: "normal" | "italic" | "oblique";
   readonly angle: number;
   readonly weight: number;
@@ -414,7 +414,7 @@ interface FontSpec {
 }
 
 ### build/chunks/measurer.d.ts#fontAdvance
-declare function fontAdvance(options: FontAdvanceOptions): (text: string, font: string) => number;
+export declare function fontAdvance(options: FontAdvanceOptions): (text: string, font: string) => number;
 
 ### build/chunks/measurer.d.ts#measurer_d_exports
 declare namespace measurer_d_exports {
@@ -422,20 +422,20 @@ declare namespace measurer_d_exports {
 }
 
 ### build/chunks/measurer.d.ts#parseFont
-declare function parseFont(font: string): FontSpec;
+export declare function parseFont(font: string): FontSpec;
 
 ### build/chunks/measurer.d.ts#scriptTag
-declare function scriptTag(text: string): string;
+export declare function scriptTag(text: string): string;
 
 ### build/chunks/paragraph.d.ts#Box
-interface Box {
+export interface Box {
   readonly type: "box";
   readonly text: string;
   readonly width: number;
 }
 
 ### build/chunks/paragraph.d.ts#Glue
-interface Glue {
+export interface Glue {
   readonly type: "glue";
   readonly text: string;
   readonly width: number;
@@ -444,10 +444,10 @@ interface Glue {
 }
 
 ### build/chunks/paragraph.d.ts#Item
-type Item = Box | Glue | Penalty;
+export type Item = Box | Glue | Penalty;
 
 ### build/chunks/paragraph.d.ts#Line
-interface Line {
+export interface Line {
   readonly text: string;
   readonly width: number;
   readonly start: number;
@@ -455,12 +455,12 @@ interface Line {
 }
 
 ### build/chunks/paragraph.d.ts#Paragraph
-interface Paragraph {
+export interface Paragraph {
   readonly items: readonly Item[];
 }
 
 ### build/chunks/paragraph.d.ts#ParagraphOptions
-interface ParagraphOptions {
+export interface ParagraphOptions {
   readonly widthOf: WidthOf;
   readonly hyphenate?: (word: string) => readonly number[];
   readonly breaks?: (word: string) => readonly number[];
@@ -471,7 +471,7 @@ interface ParagraphOptions {
 }
 
 ### build/chunks/paragraph.d.ts#Penalty
-interface Penalty {
+export interface Penalty {
   readonly type: "penalty";
   readonly text: string;
   readonly width: number;
@@ -480,34 +480,34 @@ interface Penalty {
 }
 
 ### build/chunks/paragraph.d.ts#WidthOf
-type WidthOf = (text: string) => number;
+export type WidthOf = (text: string) => number;
 
 ### build/chunks/paragraph.d.ts#adjustmentRatio
-declare function adjustmentRatio(items: readonly Item[], start: number, end: number, width: number): number;
+export declare function adjustmentRatio(items: readonly Item[], start: number, end: number, width: number): number;
 
 ### build/chunks/paragraph.d.ts#isBreak
-declare function isBreak(items: readonly Item[], index: number): boolean;
+export declare function isBreak(items: readonly Item[], index: number): boolean;
 
 ### build/chunks/paragraph.d.ts#lineStart
-declare function lineStart(items: readonly Item[], index: number): number;
+export declare function lineStart(items: readonly Item[], index: number): number;
 
 ### build/chunks/paragraph.d.ts#lineWidth
-declare function lineWidth(items: readonly Item[], start: number, end: number): number;
+export declare function lineWidth(items: readonly Item[], start: number, end: number): number;
 
 ### build/chunks/paragraph.d.ts#linesOf
-declare function linesOf(paragraph: Paragraph, breaks: readonly number[]): Line[];
+export declare function linesOf(paragraph: Paragraph, breaks: readonly number[]): Line[];
 
 ### build/chunks/paragraph.d.ts#paragraphOf
-declare function paragraphOf(text: string, options: ParagraphOptions): Paragraph;
+export declare function paragraphOf(text: string, options: ParagraphOptions): Paragraph;
 
 ### build/chunks/sfnt.d.ts#Decompress
-type Decompress = (data: Uint8Array) => Uint8Array;
+export type Decompress = (data: Uint8Array) => Uint8Array;
 
 ### build/chunks/sfnt.d.ts#readTables
-declare function readTables(bytes: Uint8Array, decompress?: Decompress): TableMap;
+export declare function readTables(bytes: Uint8Array, decompress?: Decompress): TableMap;
 
 ### build/chunks/text.d.ts#Text
-declare class Text {
+export declare class Text {
   private constructor();
   static from(text: string, width: WidthOf, options?: TextOptions): Text;
   get length(): number;
@@ -524,7 +524,7 @@ declare class Text {
 }
 
 ### build/chunks/text.d.ts#TextOptions
-interface TextOptions {
+export interface TextOptions {
   readonly separators?: string;
   readonly chunk?: number;
 }
