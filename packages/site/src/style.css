@@ -127,6 +127,7 @@ textarea { flex: 1; min-width: 0; resize: vertical; background: var(--surface-2)
 .glyphs { margin-top: 14px; }
 .glyphs summary { cursor: pointer; font-weight: 600; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-scroll.scroll-cue { --scroll-cue-bg: var(--surface); }
 table { border-collapse: collapse; font-size: 14px; }
 #glyphs { margin: 8px 0; min-width: 320px; }
 #glyphs th, #glyphs td { padding: 4px 12px 4px 0; text-align: right; border-bottom: 1px solid var(--line); font-family: var(--mono); }

@@ -1,4 +1,6 @@
 /** The page script of the site: the lab, the sweep and the explorer of the CI data. */
+import "@mark1russell7/site-pages/scroll-cue.css";
+import { errorMessage } from "@mark1russell7/text";
 import type { LengthClass, ScriptId } from "@typeset/corpus";
 import { engines, isEngineName, type EngineName } from "@mark1russell7/typeset/fonts";
 import type { Cell, StackCell } from "@typeset/widths";
@@ -120,6 +122,7 @@ async function selectFont(id: string): Promise<void> {
   }
   fillControls();
   const status = $("status");
+  status.removeAttribute("data-error-view");
   status.textContent = `Loading ${choice.family}, ${fontLabel(choice).replace(/^.*\(/, "").replace(")", "")}…`;
   try {
     const font = await loadFont(choice, (share) => {
@@ -133,7 +136,9 @@ async function selectFont(id: string): Promise<void> {
     fillControls();
     update();
   } catch (error) {
-    status.textContent = `The font did not load: ${error instanceof Error ? error.message : String(error)}`;
+    // The font comes from another host. The attribute marks the text as an error view, so a fault of that host is not a fault of the page.
+    status.setAttribute("data-error-view", "");
+    status.textContent = `The font did not load: ${errorMessage(error)}`;
   }
 }
 
@@ -585,7 +590,7 @@ async function runSweep(list: readonly FontChoice[]): Promise<void> {
     $("sweep-text").textContent = "Done.";
     $("sweep-bar").style.width = "100%";
   } catch (error) {
-    $("sweep-text").textContent = `The sweep stopped: ${error instanceof Error ? error.message : String(error)}`;
+    $("sweep-text").textContent = `The sweep stopped: ${errorMessage(error)}`;
   } finally {
     sweeping = false;
     for (const button of buttons) button.disabled = false;

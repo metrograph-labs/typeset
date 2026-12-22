@@ -18,6 +18,12 @@ The build adds the file `data-stamps.json` to the site. It holds the run, its ti
 
 To make the committed file new, start `pnpm --filter @typeset/site snapshot`. The command uses the GitHub command-line tool `gh`.
 
+## The check in a browser
+
+The site check opens the built site in a browser, at phone widths and at a desktop width. It fails on an error of the page. A job of `ci.yml` starts it on each pull request. The file `src/check-probe.ts` drives the sections of the home page.
+
+The fonts of the lab come from another host. When that host has a fault, the lab shows a message and the check passes.
+
 ## The record of the breakers
 
 The file `data/breakers-response.json` is a record of the format `response-records/1`. It holds the results of each line breaker on seeded corpus texts, and a fit of each measure. To make it again, start `pnpm --filter @typeset/site breakers`. A test fails when the file is not current. `docs/BREAKING.md` in the repository tells the study.

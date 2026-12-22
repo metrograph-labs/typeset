@@ -123,4 +123,10 @@ describe("the site config", () => {
     expect(config["github-token"]).toBe(true);
     expect(config["data-stamps"]).toBe(`${String(config["out"])}/data-stamps.json`);
   });
+
+  it("opens the built site in a browser with the probe of the home page", () => {
+    expect(config["site-check"]).toBe(true);
+    expect(String(config["site-check-pages"]).split(",")).toContain("/");
+    expect(existsSync(new URL(String(config["site-check-probe"]), root))).toBe(true);
+  });
 });
