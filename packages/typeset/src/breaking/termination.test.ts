@@ -2,7 +2,7 @@
 // input that have few places to stretch: text with no glue, text where each break is a penalty, and boxes wider than a line.
 // The seeded generators of `@mark1russell7/rigor-generators` give the characters, through the corpus of each script.
 import { describe, expect, it } from "vitest";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { generateSample, scriptIds, type ScriptId } from "@typeset/corpus";
 import { breakers, type Breaker, type Item, type Paragraph } from "../breaking.ts";
 
@@ -89,8 +89,8 @@ const stepCase: fc.Arbitrary<StepCase> = fc.record({
 
 describe("the termination of the breakers", () => {
   for (const [name, breaker] of Object.entries(breakers)) {
-    it(`${name} reads items in a count that is linear in the item count, on text with no glue, all penalties or wide boxes`, { timeout: 60_000 }, () => {
-      fc.assert(
+    it(`${name} reads items in a count that is linear in the item count, on text with no glue, all penalties or wide boxes`, { timeout: 60_000 }, async () => {
+      await fc.assert(
         fc.property(stepCase, (c) => {
           // A wide box is wider than a line only when the line holds 1 to 4 characters
           const chars = c.family === "wide-boxes" ? 1 + (c.chars % 4) : c.chars;
