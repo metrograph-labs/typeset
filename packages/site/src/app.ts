@@ -1,4 +1,6 @@
 /** The page script of the site: the lab, the sweep and the explorer of the CI data. */
+import "@mark1russell7/site-pages/scroll-cue.css";
+import { errorMessage } from "@mark1russell7/text";
 import type { LengthClass, ScriptId } from "@typeset/corpus";
 import { engines, isEngineName, type EngineName } from "@mark1russell7/typeset/fonts";
 import type { Cell, StackCell } from "@typeset/widths";
@@ -120,6 +122,7 @@ async function selectFont(id: string): Promise<void> {
   }
   fillControls();
   const status = $("status");
+  status.removeAttribute("data-error-view");
   status.textContent = `Loading ${choice.family}, ${fontLabel(choice).replace(/^.*\(/, "").replace(")", "")}…`;
   try {
     const font = await loadFont(choice, (share) => {
@@ -133,7 +136,9 @@ async function selectFont(id: string): Promise<void> {
     fillControls();
     update();
   } catch (error) {
-    status.textContent = `The font did not load: ${error instanceof Error ? error.message : String(error)}`;
+    // The font comes from another host. The attribute marks the text as an error view, so a fault of that host is not a fault of the page.
+    status.setAttribute("data-error-view", "");
+    status.textContent = `The font did not load: ${errorMessage(error)}`;
   }
 }
 
@@ -499,13 +504,13 @@ function renderBreaks(): void {
 function renderRun(): void {
   const run = snapshot.run;
   const link = make("a", "", `fonts run ${run.id}`);
-  link.href = `https://github.com/mark1russell7/typeset/actions/runs/${run.id}`;
+  link.href = `https://github.com/metrograph-labs/typeset/actions/runs/${run.id}`;
   const box = $("ci-run");
   box.replaceChildren(
     "Headless Chromium in GitHub Actions, on four platforms, measured ",
     `${snapshot.corpus.samples} texts at 6 sizes. Data: `,
     link,
-    `, ${run.date}, commit ${run.sha.slice(0, 7)}.`,
+    `, ${run.time.slice(0, 10)}, commit ${run.sha.slice(0, 7)}.`,
   );
 }
 
@@ -585,7 +590,7 @@ async function runSweep(list: readonly FontChoice[]): Promise<void> {
     $("sweep-text").textContent = "Done.";
     $("sweep-bar").style.width = "100%";
   } catch (error) {
-    $("sweep-text").textContent = `The sweep stopped: ${error instanceof Error ? error.message : String(error)}`;
+    $("sweep-text").textContent = `The sweep stopped: ${errorMessage(error)}`;
   } finally {
     sweeping = false;
     for (const button of buttons) button.disabled = false;
@@ -687,7 +692,7 @@ function renderConformance(): void {
   });
   $("seg-table").querySelector("tbody")!.replaceChildren(...rows);
   const link = make("a", "", `run ${conformance.run}`);
-  link.href = `https://github.com/mark1russell7/typeset/actions/runs/${conformance.run}`;
+  link.href = `https://github.com/metrograph-labs/typeset/actions/runs/${conformance.run}`;
   $("seg-run").replaceChildren(`The tables of the line break classes and of the bidi classes have Unicode ${conformance.unicodeVersion}. CI examines each line of each file on each push, in ${conformance.runtime}. Record: `, link, ` at ${conformance.head.slice(0, 7)}.`);
 }
 
