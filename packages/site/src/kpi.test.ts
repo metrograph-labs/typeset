@@ -78,6 +78,12 @@ describe("typesetMeasures", () => {
     expect(kpiFaults(kpiText(kpiFile({ project: KPI_PROJECT, at: newestTime(measures), commit: COMMIT, measures }, NOW)), NOW)).toEqual([]);
   });
 
+  it("gives the Unicode measure no time when git does not know it, and the file still passes the gate", () => {
+    const measures = typesetMeasures({ conformance: record(ALL_PASS), conformanceAt: undefined, snapshot: snapshot([arm("linux-1", { word: cell(0) })]) });
+    expect(measures.map((measure) => "at" in measure)).toEqual([false, true]);
+    expect(kpiFaults(kpiText(kpiFile({ project: KPI_PROJECT, at: newestTime(measures), commit: COMMIT, measures }, NOW)), NOW)).toEqual([]);
+  });
+
   it("has no newest time without a measure with a time", () => {
     expect(() => newestTime([{ id: "unicode-files-at-100", value: 5 }])).toThrow(/No measure has a time/);
   });

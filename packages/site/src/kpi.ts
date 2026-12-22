@@ -23,8 +23,8 @@ export const ARM_BOUND_PX: number = stackLimit64 / 64;
 /** The records of CI that give the measures, each with the time of its data. */
 export interface KpiSources {
   readonly conformance: ConformanceRecord;
-  /** The time of the conformance record, in UTC. */
-  readonly conformanceAt: string;
+  /** The time of the conformance record, in UTC. A shallow clone does not know it. */
+  readonly conformanceAt: string | undefined;
   /** The snapshot of a fonts run. It holds the time of its run. */
   readonly snapshot: Snapshot;
 }
@@ -51,14 +51,14 @@ export function armsWithinBound(snapshot: Snapshot): number {
   return snapshot.arms.filter(armWithinBound).length;
 }
 
-/** This function gives the measures of `kpi.json` from the records of CI. Each measure has the time of its record. */
+/** This function gives the measures of `kpi.json` from the records of CI. Each measure has the time of its record, when the time is known. */
 export function typesetMeasures(sources: KpiSources): KpiMeasure[] {
   return [
     {
       id: "unicode-files-at-100",
       value: unicodeFilesAt100(sources.conformance),
       unit: "files",
-      at: sources.conformanceAt,
+      ...(sources.conformanceAt === undefined ? {} : { at: sources.conformanceAt }),
       notCounted: `The count reads data/conformance.json, the record of CI run ${sources.conformance.run}. It leaves out the row canvasWords, a report of the canvas model and not a gate.`,
     },
     {

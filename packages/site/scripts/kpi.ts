@@ -18,11 +18,14 @@ const repo = join(site, "..", "..");
 const git = (...args: string[]): string => execFileSync("git", args, { cwd: repo, encoding: "utf8" }).trim();
 
 /**
- * This function gives the time of the last commit that changed a file of the site, in UTC. A shallow clone gives the time
- * of its oldest commit for each older file, so the function refuses it.
+ * This function gives the time of the last commit that changed a file of the site, in UTC. In a shallow clone, git gives the
+ * time of the oldest commit that it has, which is wrong for an older file. The function then gives no time.
  */
-function fileTime(path: string): string {
-  if (git("rev-parse", "--is-shallow-repository") === "true") throw new Error("The clone is shallow, so git does not know the time of the data. Get the whole history.");
+function fileTime(path: string): string | undefined {
+  if (git("rev-parse", "--is-shallow-repository") === "true") {
+    printer.line(`kpi: the clone is shallow, so the measure of ${path} gets no time`);
+    return undefined;
+  }
   const time = git("log", "-1", "--format=%cI", "--", join("packages", "site", path));
   if (time === "") throw new Error(`git has no commit of packages/site/${path}, so its data has no time.`);
   return new Date(time).toISOString();
