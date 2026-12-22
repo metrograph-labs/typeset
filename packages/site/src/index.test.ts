@@ -50,7 +50,7 @@ function armFile(arm: string, engine: string, latinLine: number): Record<string,
   };
 }
 
-const run = { id: 1, branch: "main", sha: "0123456789", date: "2026-11-02" };
+const run = { id: 1, branch: "main", sha: "0123456789", time: "2026-11-02T07:52:40Z", version: "0.8.2" };
 
 describe("snapshotOf", () => {
   it("keeps the summaries of each arm, in the order of the arms, with 4 digits and no records", () => {
@@ -75,7 +75,8 @@ describe("readSnapshot", () => {
   it("accepts a snapshot and refuses other data", () => {
     const snapshot = snapshotOf([armFile("linux-1", "freetype", 1)], run);
     expect(readSnapshot(JSON.parse(JSON.stringify(snapshot)))).toEqual(snapshot);
-    expect(() => readSnapshot({ schema: "typeset-site-snapshot/1", arms: [] })).toThrow(/no arms/);
+    expect(() => readSnapshot({ ...snapshot, arms: [] })).toThrow(/no arms/);
+    expect(() => readSnapshot({ ...snapshot, run: { id: 1, branch: "main", sha: "0123456789", date: "2026-11-02" } })).toThrow(/a time and a version/);
     expect(() => readSnapshot([])).toThrow(/schema/);
   });
 

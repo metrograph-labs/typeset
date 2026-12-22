@@ -1,6 +1,6 @@
 /**
  * The snapshot of the CI data: the summaries of each arm of one fonts run, with no records. The script
- * `scripts/snapshot.ts` writes it from the artifacts of the run, and the explorer reads it.
+ * `scripts/fonts-run.ts` writes it from the artifacts of the run, and the explorer reads it.
  */
 import type { LengthClass, ScriptId } from "@typeset/corpus";
 import type { BreakCellVerdict, Cell, StackCell, StackSet } from "@typeset/widths";
@@ -60,8 +60,10 @@ export interface RunInfo {
   readonly id: number;
   readonly branch: string;
   readonly sha: string;
-  /** The date of the run, as `YYYY-MM-DD`. */
-  readonly date: string;
+  /** The ISO time of the start of the run. The data stamp of the page shows its day. */
+  readonly time: string;
+  /** The version of `@mark1russell7/typeset` at the commit of the run. */
+  readonly version: string;
 }
 
 /** The snapshot file of the site. */
@@ -84,7 +86,8 @@ export const armOrder: readonly string[] = ["linux-1", "linux-2", "macos-2", "wi
 /** The schema of the file `font-widths.json` that the snapshot reads. */
 const widthsSchema = "typeset-font-widths/3";
 
-function isObject(value: unknown): value is Record<string, unknown> {
+/** This function tells if a value is an object with fields, not an array. */
+export function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -232,6 +235,8 @@ function rank(arm: string): number {
 /** This function examines a parsed snapshot file and gives it with its type. It throws on a file of another schema. */
 export function readSnapshot(value: unknown): Snapshot {
   if (!isObject(value) || value["schema"] !== snapshotSchema) throw new Error(`the snapshot does not have the schema ${snapshotSchema}`);
+  const run = value["run"];
+  if (!isObject(run) || typeof run["id"] !== "number" || typeof run["sha"] !== "string" || typeof run["time"] !== "string" || typeof run["version"] !== "string") throw new Error("the snapshot has no run with an id, a commit, a time and a version");
   if (!Array.isArray(value["arms"]) || value["arms"].length === 0) throw new Error("the snapshot has no arms");
   for (const arm of value["arms"]) if (!isObject(arm) || typeof arm["arm"] !== "string" || !isObject(arm["engineSummary"])) throw new Error("an arm of the snapshot has no engine summary");
   return value as unknown as Snapshot;

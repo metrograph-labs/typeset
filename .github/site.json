@@ -1,7 +1,9 @@
 {
   "$comment": "The site config of this repository (CI.md of the template, \"The site config\"). The Pages workflow deploys this site from main, and a job of ci.yml checks it on each pull request.",
-  "build": "pnpm --filter @typeset/site run build",
+  "build": "node packages/site/scripts/fonts-run.ts && pnpm --filter @typeset/site run build",
   "out": "packages/site/dist",
+  "github-token": true,
+  "data-stamps": "packages/site/dist/data-stamps.json",
   "env": {
     "SITE_BASE": "/{repo}"
   },

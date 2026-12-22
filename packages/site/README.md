@@ -10,11 +10,13 @@ This package is the GitHub Pages site of typeset: [metrograph-labs.github.io/typ
 
 ## The snapshot of the CI data
 
-The file `data/ci-snapshot.json` keeps the summaries of each arm of one run of `fonts.yml`. It has no records. To make it again from a new run, do these steps:
+The file `data/ci-snapshot.json` keeps the summaries of each arm of one run of `fonts.yml` on `main`. It has no records.
 
-1. Find the run with `gh run list --workflow fonts.yml`.
-2. Download its artifacts with `gh run download <id> -D <folder>`.
-3. Start `pnpm --filter @typeset/site snapshot --from <folder> --run <id> --branch <name> --sha <commit> --date <YYYY-MM-DD>`.
+The site config `.github/site.json` starts the command `node packages/site/scripts/fonts-run.ts` before each build. The command finds the newest passed run on `main` with the data of the four arms. It downloads the artifacts of that run and writes the snapshot. When GitHub gives no newer run, the command prints a warning and keeps the committed file.
+
+The build adds the file `data-stamps.json` to the site. It holds the run, its time, its commit and the version of the package. The section "CI platforms" shows the same stamp. The check of the site config fails when the run is older than 14 days.
+
+To make the committed file new, start `pnpm --filter @typeset/site snapshot`. The command uses the GitHub command-line tool `gh`.
 
 ## The record of the breakers
 
