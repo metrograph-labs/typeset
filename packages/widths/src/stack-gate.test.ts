@@ -58,6 +58,8 @@ describe("breakVerdict", () => {
     expect(breakGaps.map((gap) => `${gap.stack} ${gap.set}`)).toEqual(
       ["han-first", "latin-arabic-emoji", "latin-indic-thai", "all-scripts"].flatMap((stack) => [stack + " covered", stack + " uncovered"]),
     );
-    expect(breakGaps.filter((gap) => gap.items.includes("T12b")).map((gap) => gap.stack)).toEqual(["latin-indic-thai", "latin-indic-thai", "all-scripts", "all-scripts"]);
+    // Each gap of Thai waits for a hook in `layoutText`. The hook of `lineBreaks` (T12b) is on npm, so it closes no gap.
+    expect(breakGaps.filter((gap) => gap.reason.includes("complexBreaks")).map((gap) => gap.stack)).toEqual(["latin-indic-thai", "latin-indic-thai", "all-scripts", "all-scripts"]);
+    expect(breakGaps.flatMap((gap) => gap.items).filter((item) => item !== "layout-contract#255")).toEqual([]);
   });
 });

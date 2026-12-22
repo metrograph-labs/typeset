@@ -28,6 +28,16 @@ The fonts of the lab come from another host. When that host has a fault, the lab
 
 The file `data/breakers-response.json` is a record of the format `response-records/1`. It holds the results of each line breaker on seeded corpus texts, and a fit of each measure. To make it again, start `pnpm --filter @typeset/site breakers`. A test fails when the file is not current. `docs/BREAKING.md` in the repository tells the study.
 
+## The measures of the project
+
+The build writes `kpi.json` into `dist`, in the format `kpi/1` of `@mark1russell7/site-pages`. A reader outside the site takes the measures of the project from this file.
+
+- `unicode-files-at-100` counts the official test files of Unicode at 100 % in `data/conformance.json`.
+- `arms-within-bound` counts the arms of `data/ci-snapshot.json` where each cell of the engine summary is at most 1.28 in 1/64 px.
+- The time of `arms-within-bound` is the time of its fonts run. The time of `unicode-files-at-100` is the time of the commit of its record.
+- The time of the file is the newest of these times, not the time of the build. In a shallow clone, git gives a wrong time for the Unicode record, so that measure then has no time.
+- The build stops when the file is missing or has no measure with a time. Do not commit `kpi.json`.
+
 ## Commands
 
 - `pnpm --filter @typeset/site dev` starts the site on a local server.

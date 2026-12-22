@@ -679,4 +679,4 @@ The field `widthLine` gives the model width of the first different line. The box
 - A cell under the bar fails, except a known gap of `breakGaps`. A gap names its items and their due date.
 - A known gap holds only when the bar holds with the `opportunity` records counted as the same. A `width` record is never excused.
 - A listed cell that passes the bar fails as a stale gap. So the list stays true.
-- The Thai cells stay known gaps until T12b ships the Thai word breaks. A known gap is not a pass.
+- T12b gives the Thai word breaks to `lineBreaks` through the hook `complexBreaks`. The Thai cells stay known gaps until `layoutText` takes that hook. A known gap is not a pass.
