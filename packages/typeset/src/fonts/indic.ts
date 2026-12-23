@@ -6,7 +6,7 @@
 import type { Font } from "./font.ts";
 import { alt, any, compile, longestMatch, opt, seq, set, star, type Machine, type Pattern } from "./machine.ts";
 import { normalForms, normalizeCodePoints, type NormalForms } from "./normalize.ts";
-import { LIGATED, MULTIPLIED, SUBSTITUTED, type GlyphInfo } from "./substitution.ts";
+import { LIGATED, MULTIPLIED, shapingBudget, SUBSTITUTED, type GlyphInfo, type ShapingBudget } from "./substitution.ts";
 import { isHidden } from "./normalize.ts";
 
 /** The OpenType script tags that use the Indic shaper in this model. */
@@ -282,9 +282,10 @@ function syllables(infos: readonly GlyphInfo[]): [number, number][] {
 /**
  * This function makes the function that gives the glyphs of a word with the Indic shaper. The features `features` are the
  * features of the page. The shaper applies `locl` and `ccmp` before it reorders the syllables, and the other features of
- * the page after its own features. It does not apply `liga`.
+ * the page after its own features. It does not apply `liga`. Give the same `budget` to each word of a text. Without it, each
+ * word has its own budget.
  */
-export function indicShaper(font: Font, script: string, features: readonly string[]): (word: string) => number[] {
+export function indicShaper(font: Font, script: string, features: readonly string[]): (word: string, budget?: ShapingBudget) => number[] {
   const lookupsOf = (tags: readonly string[]) => font.substitutions(script, tags);
   const maskOf = (tag: string): number => (lookupsOf([tag]).length === 0 ? 0 : featureBits.get(tag) ?? GLOBAL);
   const [rphfMask, prefMask, blwfMask, abvfMask, halfMask, pstfMask, initMask] = ["rphf", "pref", "blwf", "abvf", "half", "pstf", "init"].map(maskOf) as [number, number, number, number, number, number, number];
@@ -507,7 +508,7 @@ export function indicShaper(font: Font, script: string, features: readonly strin
     if (infos[start]!.position === PRE_M && (start === 0 || !letterOrMark.test(String.fromCodePoint(infos[start - 1]!.codePoint)))) infos[start]!.mask |= initMask;
   };
 
-  return (word: string): number[] => {
+  return (word: string, budget: ShapingBudget = shapingBudget(word.length)): number[] => {
     const codePoints = normalizeCodePoints(vowelConstraints([...word].map((character) => character.codePointAt(0)!)), { hasGlyph: (codePoint) => font.glyph(codePoint) !== 0, shortCircuit: false, kept });
     const run: Run = { glyphs: codePoints.map((codePoint) => font.glyph(codePoint)), infos: [] };
     for (const codePoint of codePoints) {
@@ -515,7 +516,7 @@ export function indicShaper(font: Font, script: string, features: readonly strin
       run.infos.push({ mask: GLOBAL, syllable: 0, props: 0, category, position, codePoint });
     }
     const broken = findSyllables(run.infos);
-    for (const lookup of first) lookup.applyInfos(run.glyphs, run.infos, GLOBAL, true);
+    for (const lookup of first) lookup.applyInfos(run.glyphs, run.infos, GLOBAL, true, budget);
     if (virama !== 0) for (let i = 0; i < run.infos.length; i++) if (run.infos[i]!.position === BASE_C) run.infos[i]!.position = consonantPosition(run.glyphs[i]!);
     if (broken && dottedCircle !== 0) {
       // A broken cluster starts with a dotted circle
@@ -530,9 +531,9 @@ export function indicShaper(font: Font, script: string, features: readonly strin
       const type = run.infos[start]!.syllable & 0x0f;
       if (type !== SYMBOL_CLUSTER && type !== NON_INDIC_CLUSTER) initialReordering(run, start, end);
     }
-    for (const { lookups, mask } of basic) for (const lookup of lookups) lookup.applyInfos(run.glyphs, run.infos, mask, true);
+    for (const { lookups, mask } of basic) for (const lookup of lookups) lookup.applyInfos(run.glyphs, run.infos, mask, true, budget);
     for (const [start, end] of syllables(run.infos)) finalReordering(run, start, end);
-    for (const { lookup, mask, perSyllable } of last) lookup.applyInfos(run.glyphs, run.infos, mask, perSyllable);
+    for (const { lookup, mask, perSyllable } of last) lookup.applyInfos(run.glyphs, run.infos, mask, perSyllable, budget);
     return run.glyphs.map((glyph, i) => ((run.infos[i]!.props & SUBSTITUTED) === 0 && isHidden(run.infos[i]!.codePoint) ? ~glyph : glyph));
   };
 }

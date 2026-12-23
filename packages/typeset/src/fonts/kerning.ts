@@ -262,18 +262,22 @@ export function readKernTable(kern: Reader): PairLookup[] {
   const pairs = new Map<number, number>();
   const count = kern.u16(2);
   let offset = 4;
-  for (let t = 0; t < count; t++) {
+  let ends = false;
+  for (let t = 0; t < count && !ends; t++) {
     const length = kern.u16(offset + 2);
     const coverage = kern.u16(offset + 4);
     // Only the horizontal kerning of format 0, with no minimum values and no cross-stream values
     if ((coverage & 0xff07) === 0x0001) {
       const n = kern.u16(offset + 6);
+      ends = 14 + n * 6 > length;
       for (let i = 0; i < n; i++) {
         const at = offset + 14 + i * 6;
         const key = kern.u16(at) * 0x10000 + kern.u16(at + 2);
         pairs.set(key, (pairs.get(key) ?? 0) + kern.i16(at + 4));
       }
     }
+    // A subtable with more pairs than its length holds hides the start of the next subtable. A large subtable is of this
+    // kind, because its length has only 16 bits. Without this end, a length of 0 reads the same pairs again
     offset += length;
   }
   if (pairs.size === 0) return [];

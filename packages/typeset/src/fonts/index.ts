@@ -8,5 +8,5 @@ export { joiningFeatures, joiningForms, joiningScripts, joiningStages, type Join
 export { engines, isEngineName, type EngineName, type EngineRules } from "./engines.ts";
 export { readTables, type Decompress, type TableMap } from "./sfnt.ts";
 export type { PairLookup, PairValue } from "./kerning.ts";
-export { defaultFeatures, LIGATED, MULTIPLIED, SUBSTITUTED, type GlyphFilter, type GlyphInfo, type SubstitutionLookup } from "./substitution.ts";
+export { defaultFeatures, LIGATED, MULTIPLIED, shapingBudget, SUBSTITUTED, type GlyphFilter, type GlyphInfo, type ShapingBudget, type SubstitutionLookup } from "./substitution.ts";
 export type { Axis, Instance } from "./variations.ts";

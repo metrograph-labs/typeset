@@ -1,6 +1,6 @@
 import type { ScriptId } from "@typeset/corpus";
 import type { Font } from "@mark1russell7/typeset/fonts";
-import { defaultFeatures, shapingWords } from "@mark1russell7/typeset/fonts/inspect";
+import { defaultFeatures, shapingBudget, shapingWords } from "@mark1russell7/typeset/fonts/inspect";
 import type { WidthRecord } from "./compare.ts";
 
 /**
@@ -153,9 +153,11 @@ export function substitutionTrace(font: Font, text: string, script: string, feat
   const words = shapingWords(text).map((word) => [...word].map((character) => font.glyph(character.codePointAt(0)!)));
   const sum = (list: readonly number[]) => list.reduce((total, glyph) => total + font.advance(glyph), 0);
   const steps: SubstitutionStep[] = [];
+  // As in the model, all the lookups of a text share one budget
+  const budget = shapingBudget(text.length);
   for (const lookup of font.substitutions(script, features)) {
     const before = words.flat();
-    for (const word of words) lookup.apply(word);
+    for (const word of words) lookup.apply(word, undefined, undefined, budget);
     const glyphs = words.flat();
     let at = 0;
     while (at < before.length && at < glyphs.length && before[at] === glyphs[at]) at++;
