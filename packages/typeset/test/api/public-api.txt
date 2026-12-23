@@ -64,12 +64,14 @@ widthBound: build/chunks/fonts.d.ts#widthBound
 ## ./fonts/inspect (build/fonts-inspect.d.ts): names
 
 type IndicSyllableType: build/fonts-inspect.d.ts#IndicSyllableType
+type ShapingBudget: build/chunks/font.d.ts#ShapingBudget
 canvasSegments: build/fonts-inspect.d.ts#canvasSegments
 canvasWords: build/fonts-inspect.d.ts#canvasWords
 defaultFeatures: build/chunks/font.d.ts#defaultFeatures
 glyphAdvances: build/chunks/font.d.ts#glyphAdvances
 indicSyllables: build/fonts-inspect.d.ts#indicSyllables
 readTables: build/chunks/sfnt.d.ts#readTables
+shapingBudget: build/chunks/font.d.ts#shapingBudget
 shapingWords: build/chunks/font.d.ts#shapingWords
 
 ## ./hyphen (build/hyphen.d.ts): names
@@ -309,6 +311,12 @@ export interface ReadOptions {
   readonly metrics?: "own" | "component";
 }
 
+### build/chunks/font.d.ts#ShapingBudget
+export interface ShapingBudget {
+  operations: number;
+  glyphs: number;
+}
+
 ### build/chunks/font.d.ts#defaultFeatures
 export declare const defaultFeatures: readonly string[];
 
@@ -323,6 +331,9 @@ export declare function measureWidth(font: Font, text: string, size: number, opt
 
 ### build/chunks/font.d.ts#readFont
 export declare function readFont(bytes: Uint8Array, options?: ReadOptions): Font;
+
+### build/chunks/font.d.ts#shapingBudget
+export declare function shapingBudget(length: number): ShapingBudget;
 
 ### build/chunks/font.d.ts#shapingWords
 export declare function shapingWords(text: string): string[];

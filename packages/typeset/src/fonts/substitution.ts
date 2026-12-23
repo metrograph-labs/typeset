@@ -11,6 +11,25 @@ export const defaultFeatures: readonly string[] = ["ccmp", "locl", "rlig", "liga
 /** The largest depth of nested lookups, as in HarfBuzz. */
 const MAX_NESTING = 64;
 
+/**
+ * The work that the lookups can still do for one text. A lookup can start other lookups and itself, so a font of a few
+ * bytes can ask for work without end. The lookups lower the two numbers. When `operations` is 0, they change no more glyphs.
+ */
+export interface ShapingBudget {
+  /** The number of nested lookups, and of their subtables and rules that do not match. */
+  operations: number;
+  /** The number of glyphs that the substitutions can add. A substitution above this number sets `operations` to 0. */
+  glyphs: number;
+}
+
+/**
+ * This function gives the budget of a text of `length` UTF-16 units. Each unit gives 1024 operations and 64 new glyphs, and
+ * each number is at least 16384. HarfBuzz has limits of this kind. A context rule takes one operation for each of its records.
+ */
+export function shapingBudget(length: number): ShapingBudget {
+  return { operations: Math.max(length * 1024, 16384), glyphs: Math.max(length * 64, 16384) };
+}
+
 /** The data of GDEF that tells which glyphs a lookup skips. */
 export interface GlyphFilter {
   /** This function gives the GDEF class of a glyph: 1 base, 2 ligature, 3 mark, 4 component, 0 none. */
@@ -89,15 +108,17 @@ export interface SubstitutionLookup {
   /**
    * This function applies the lookup to all the glyphs of a text. It changes the array. The array `masks`, when it is
    * given, has one mask for each glyph. Then the lookup starts only at a glyph whose mask has a bit of `mask`, as the
-   * feature masks of HarfBuzz do. The function keeps `masks` in step with the glyphs.
+   * feature masks of HarfBuzz do. The function keeps `masks` in step with the glyphs. Give the same `budget` to each
+   * lookup of a text. Without it, each call has the budget of `shapingBudget` for the glyphs of the call.
    */
-  apply(glyphs: number[], masks?: number[], mask?: number): void;
+  apply(glyphs: number[], masks?: number[], mask?: number, budget?: ShapingBudget): void;
   /**
    * This function applies the lookup with the data `infos` of the glyphs, as HarfBuzz applies a lookup of a syllabic shaper.
    * The lookup starts at a glyph with a bit of `mask`, and each input glyph after it also needs a bit of `mask`. When
    * `perSyllable` is true, all the matched glyphs have the syllable of the first glyph. The function keeps `infos` in step.
+   * The `budget` is the budget of `apply`.
    */
-  applyInfos(glyphs: number[], infos: GlyphInfo[], mask: number, perSyllable: boolean): void;
+  applyInfos(glyphs: number[], infos: GlyphInfo[], mask: number, perSyllable: boolean, budget?: ShapingBudget): void;
   /**
    * This function tells if the lookup changes the glyph sequence `glyphs` when the sequence is all the text, as
    * `hb_ot_layout_lookup_would_substitute` with zero context tells it. A context rule with backtrack or lookahead does not apply.
@@ -233,12 +254,31 @@ class Gsub {
   private lookupMask = -1;
   /** It is true when the matched glyphs of the current call of `applyRun` need the syllable of the first glyph. */
   private perSyllable = false;
+  /** The budget of the current call of `applyAll` or `applyRun`. */
+  private budget: ShapingBudget = { operations: 0, glyphs: 0 };
+
+  /**
+   * This function takes one operation from the budget, and tells if there was one. The first lookup at a glyph has the
+   * depth 0 and takes nothing, because its work does not multiply.
+   */
+  private spend(depth: number): boolean {
+    if (depth === 0) return true;
+    if (this.budget.operations <= 0) return false;
+    this.budget.operations--;
+    return true;
+  }
 
   /**
    * This function replaces `count` glyphs at `at` with `replacement`. Each new glyph gets the mask and the data of the
-   * glyph at `at`.
+   * glyph at `at`. When the budget has too few glyphs, the function changes nothing, ends the budget and gives `false`.
    */
-  private splice(glyphs: number[], at: number, count: number, replacement: readonly number[]): void {
+  private splice(glyphs: number[], at: number, count: number, replacement: readonly number[]): boolean {
+    const more = replacement.length - count;
+    if (more > this.budget.glyphs) {
+      this.budget.operations = 0;
+      return false;
+    }
+    if (more > 0) this.budget.glyphs -= more;
     glyphs.splice(at, count, ...replacement);
     const masks = this.masks;
     if (masks !== undefined) masks.splice(at, count, ...replacement.map(() => masks[at] ?? 0));
@@ -247,6 +287,7 @@ class Gsub {
       const source = infos[at]!;
       infos.splice(at, count, ...replacement.map(() => ({ ...source })));
     }
+    return true;
   }
 
   /** This function adds the glyph properties `set` to the glyph at `i`, and then removes the properties `clear`. */
@@ -268,9 +309,10 @@ class Gsub {
   }
 
   /** This function applies a lookup to all the glyphs with their data `infos`, as `applyInfos` of `SubstitutionLookup` tells. */
-  applyRun(index: number, glyphs: number[], infos: GlyphInfo[], mask: number, perSyllable: boolean): void {
+  applyRun(index: number, glyphs: number[], infos: GlyphInfo[], mask: number, perSyllable: boolean, budget: ShapingBudget = shapingBudget(glyphs.length)): void {
     const lookup = this.lookup(index);
     if (lookup === undefined) return;
+    this.budget = budget;
     this.infos = infos;
     this.lookupMask = mask;
     this.perSyllable = perSyllable;
@@ -287,9 +329,10 @@ class Gsub {
    * This function applies a lookup to all the glyphs, as the main loop of a shaper does. With `masks`, the lookup starts
    * only at a glyph whose mask has a bit of `mask`.
    */
-  applyAll(index: number, glyphs: number[], masks?: number[], mask = -1): void {
+  applyAll(index: number, glyphs: number[], masks?: number[], mask = -1, budget: ShapingBudget = shapingBudget(glyphs.length)): void {
     const lookup = this.lookup(index);
     if (lookup === undefined) return;
+    this.budget = budget;
     this.masks = masks;
     try {
       this.applyMasked(lookup, glyphs, (i) => masks === undefined || ((masks[i] ?? 0) & mask) !== 0);
@@ -300,11 +343,11 @@ class Gsub {
 
   private applyMasked(lookup: Lookup, glyphs: number[], selected: (i: number) => boolean): void {
     if (lookup.type === 8) {
-      for (let i = glyphs.length - 1; i >= 0; i--) if (selected(i) && !lookup.skip(glyphs[i]!)) this.reverse(lookup, glyphs, i);
+      for (let i = glyphs.length - 1; i >= 0 && this.budget.operations > 0; i--) if (selected(i) && !lookup.skip(glyphs[i]!)) this.reverse(lookup, glyphs, i);
       return;
     }
     let i = 0;
-    while (i < glyphs.length) {
+    while (i < glyphs.length && this.budget.operations > 0) {
       if (!selected(i) || lookup.skip(glyphs[i]!)) {
         i++;
         continue;
@@ -321,6 +364,7 @@ class Gsub {
     for (const subtable of lookup.subtables) {
       const next = this.subtable(lookup, subtable, glyphs, i, depth);
       if (next >= 0) return next;
+      if (!this.spend(depth)) return -1;
     }
     return -1;
   }
@@ -369,10 +413,14 @@ class Gsub {
     return true;
   }
 
-  /** This function applies the lookups of the records of a context rule at the matched positions. It gives the next position. */
-  private applyRecords(glyphs: number[], positions: number[], list: readonly SequenceRecord[], depth: number): number {
+  /**
+   * This function applies the lookups of the records of a context rule at the matched positions. It gives the next position.
+   * The rule has `count` records at `recordsAt` of `table`. The function reads them one at a time, because the budget can end first.
+   */
+  private applyRecords(glyphs: number[], positions: number[], table: Reader, recordsAt: number, count: number, depth: number): number {
     if (depth < MAX_NESTING) {
-      for (const record of list) {
+      for (let r = 0; r < count && this.spend(depth + 1); r++) {
+        const record = { sequenceIndex: table.u16(recordsAt + r * 4), lookupIndex: table.u16(recordsAt + r * 4 + 2) };
         const at = positions[record.sequenceIndex];
         const nested = this.lookup(record.lookupIndex);
         if (at === undefined || at >= glyphs.length || nested === undefined || nested.skip(glyphs[at]!)) continue;
@@ -381,8 +429,9 @@ class Gsub {
         else this.applyAt(nested, glyphs, at, depth + 1);
         const delta = glyphs.length - before;
         if (delta > 0) {
-          for (let k = record.sequenceIndex + 1; k < positions.length; k++) positions[k] = positions[k]! + delta;
-          positions.splice(record.sequenceIndex + 1, 0, ...Array.from({ length: delta }, (_, k) => at + 1 + k));
+          const rest = positions.splice(record.sequenceIndex + 1);
+          for (let k = 1; k <= delta; k++) positions.push(at + k);
+          for (const position of rest) positions.push(position + delta);
         } else if (delta < 0) {
           // A ligature took the next input glyphs: remove their positions and move the others
           positions.splice(record.sequenceIndex + 1, Math.min(-delta, positions.length - record.sequenceIndex - 1));
@@ -490,7 +539,7 @@ class Gsub {
         if (index < 0) return -1;
         const sequence = t.part(t.u16(6 + index * 2));
         const replacement = Array.from({ length: sequence.u16(0) }, (_, k) => sequence.u16(2 + k * 2));
-        this.splice(glyphs, i, 1, replacement);
+        if (!this.splice(glyphs, i, 1, replacement)) return -1;
         for (let k = 0; k < replacement.length; k++) this.setProps(i + k, replacement.length > 1 ? SUBSTITUTED | MULTIPLIED : SUBSTITUTED);
         return i + replacement.length;
       }
@@ -510,7 +559,10 @@ class Gsub {
           const ligature = set.part(set.u16(2 + l * 2));
           const components = ligature.u16(2);
           const positions = this.matchInput(lookup, glyphs, i, components - 1, (k, g) => g === ligature.u16(4 + k * 2));
-          if (positions === undefined) continue;
+          if (positions === undefined) {
+            if (!this.spend(depth)) return -1;
+            continue;
+          }
           glyphs[i] = ligature.u16(0);
           // A ligature is not a multiplied glyph, even when one of its glyphs was
           this.setProps(i, SUBSTITUTED | LIGATED, MULTIPLIED);
@@ -539,7 +591,7 @@ class Gsub {
       if (count === 0 || coverageIndex(t.part(t.u16(6)), glyph) < 0) return -1;
       const positions = this.matchInput(lookup, glyphs, i, count - 1, (k, g) => coverageIndex(t.part(t.u16(8 + k * 2)), g) >= 0);
       if (positions === undefined) return -1;
-      return this.applyRecords(glyphs, positions, records(t, 6 + count * 2, recordCount), depth);
+      return this.applyRecords(glyphs, positions, t, 6 + count * 2, recordCount, depth);
     }
     const index = coverageIndex(t.part(t.u16(2)), glyph);
     if (index < 0) return -1;
@@ -556,8 +608,11 @@ class Gsub {
       const count = rule.u16(0);
       const recordCount = rule.u16(2);
       const positions = this.matchInput(lookup, glyphs, i, count - 1, (k, g) => value(g) === rule.u16(4 + k * 2));
-      if (positions === undefined) continue;
-      return this.applyRecords(glyphs, positions, records(rule, 4 + (count - 1) * 2, recordCount), depth);
+      if (positions === undefined) {
+        if (!this.spend(depth)) return -1;
+        continue;
+      }
+      return this.applyRecords(glyphs, positions, rule, 4 + (count - 1) * 2, recordCount, depth);
     }
     return -1;
   }
@@ -578,7 +633,7 @@ class Gsub {
       const positions = this.matchInput(lookup, glyphs, i, inputCount - 1, (k, g) => covers(inputAt + 4 + k * 2, g));
       if (positions === undefined) return -1;
       if (!this.matchLookahead(lookup, glyphs, i, positions[positions.length - 1]!, aheadCount, (k, g) => covers(aheadAt + 2 + k * 2, g))) return -1;
-      return this.applyRecords(glyphs, positions, records(t, recordsAt + 2, t.u16(recordsAt)), depth);
+      return this.applyRecords(glyphs, positions, t, recordsAt + 2, t.u16(recordsAt), depth);
     }
     const index = coverageIndex(t.part(t.u16(2)), glyph);
     if (index < 0) return -1;
@@ -593,7 +648,8 @@ class Gsub {
     if (setOffset === 0) return -1;
     const set = t.part(setOffset);
     const valueIn = (classes: Reader | undefined, g: number) => (classes === undefined ? g : classOf(classes, g));
-    for (let r = 0; r < set.u16(0); r++) {
+    // A rule that does not match costs one operation, so the first rule costs nothing
+    for (let r = 0; r < set.u16(0) && (r === 0 || this.spend(depth)); r++) {
       const rule = set.part(set.u16(2 + r * 2));
       const backCount = rule.u16(0);
       const inputAt = 2 + backCount * 2;
@@ -605,7 +661,7 @@ class Gsub {
       const positions = this.matchInput(lookup, glyphs, i, inputCount - 1, (k, g) => valueIn(inputClasses, g) === rule.u16(inputAt + 2 + k * 2));
       if (positions === undefined) continue;
       if (!this.matchLookahead(lookup, glyphs, i, positions[positions.length - 1]!, aheadCount, (k, g) => valueIn(aheadClasses, g) === rule.u16(aheadAt + 2 + k * 2))) continue;
-      return this.applyRecords(glyphs, positions, records(rule, recordsAt + 2, rule.u16(recordsAt)), depth);
+      return this.applyRecords(glyphs, positions, rule, recordsAt + 2, rule.u16(recordsAt), depth);
     }
     return -1;
   }
@@ -647,8 +703,8 @@ export function readSubstitutions(gsub: Reader, script: string, features: readon
       type: lookup.type,
       flags: lookup.flags,
       features: tags,
-      apply: (glyphs: number[], masks?: number[], mask?: number) => table.applyAll(index, glyphs, masks, mask),
-      applyInfos: (glyphs: number[], infos: GlyphInfo[], mask: number, perSyllable: boolean) => table.applyRun(index, glyphs, infos, mask, perSyllable),
+      apply: (glyphs: number[], masks?: number[], mask?: number, budget?: ShapingBudget) => table.applyAll(index, glyphs, masks, mask, budget),
+      applyInfos: (glyphs: number[], infos: GlyphInfo[], mask: number, perSyllable: boolean, budget?: ShapingBudget) => table.applyRun(index, glyphs, infos, mask, perSyllable, budget),
       wouldApply: (glyphs: readonly number[]) => table.wouldApply(index, glyphs),
       rules: () => table.rulesOf(index),
     });

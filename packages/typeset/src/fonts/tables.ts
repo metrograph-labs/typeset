@@ -27,7 +27,15 @@ export function readAdvances(hmtx: Reader, header: Header): Uint16Array {
   return advances;
 }
 
-/** This function gives the map from code points to glyphs of `cmap`. It uses a format 12 subtable if there is one, else a format 4 subtable. */
+/** The number of code points of Unicode, from U+0000 to U+10FFFF. */
+const CODE_POINTS = 0x110000;
+/** The number of glyph indices of a font. */
+const GLYPHS = 0x10000;
+
+/**
+ * This function gives the map from code points to glyphs of `cmap`. It uses a format 12 subtable if there is one, else a
+ * format 4 subtable. A subtable whose ranges have more code points than Unicode is an error, before the work for them.
+ */
 export function readCharacterMap(cmap: Reader): Map<number, number> {
   const count = cmap.u16(2);
   let best: { rank: number; offset: number } | undefined;
@@ -45,6 +53,11 @@ export function readCharacterMap(cmap: Reader): Map<number, number> {
   if (best === undefined) throw new Error("the cmap table has no Unicode subtable of format 4 or 12");
   const table = cmap.part(best.offset);
   const map = new Map<number, number>();
+  let mapped = 0;
+  const countRange = (start: number, end: number): void => {
+    mapped += Math.max(0, end - start + 1);
+    if (mapped > CODE_POINTS) throw new Error(`the cmap table maps more than ${CODE_POINTS} code points`);
+  };
   if (best.rank === 2) {
     const groups = table.u32(12);
     for (let g = 0; g < groups; g++) {
@@ -52,6 +65,7 @@ export function readCharacterMap(cmap: Reader): Map<number, number> {
       const start = table.u32(at);
       const end = table.u32(at + 4);
       const glyph = table.u32(at + 8);
+      countRange(start, end);
       for (let c = start; c <= end; c++) map.set(c, glyph + c - start);
     }
     return map;
@@ -66,6 +80,7 @@ export function readCharacterMap(cmap: Reader): Map<number, number> {
     const end = table.u16(ends + s * 2);
     const delta = table.u16(deltas + s * 2);
     const range = table.u16(ranges + s * 2);
+    countRange(start, end);
     for (let c = start; c <= end && c !== 0xffff; c++) {
       let glyph: number;
       if (range === 0) glyph = (c + delta) & 0xffff;
@@ -130,7 +145,7 @@ export function coverageIndex(table: Reader, glyph: number): number {
   throw new Error(`the Coverage format ${format} is unknown`);
 }
 
-/** This function gives each glyph of a Coverage table with its coverage index, in the order of the table. */
+/** This function gives each glyph of a Coverage table with its coverage index, in the order of the table. A table with more glyphs than a font is an error. */
 export function coverageGlyphs(table: Reader): (readonly [glyph: number, index: number])[] {
   const format = table.u16(0);
   const count = table.u16(2);
@@ -145,6 +160,7 @@ export function coverageGlyphs(table: Reader): (readonly [glyph: number, index: 
       const start = table.u16(at);
       const end = table.u16(at + 2);
       const index = table.u16(at + 4);
+      if (glyphs.length + end - start >= GLYPHS) throw new Error(`the Coverage table has more than ${GLYPHS} glyphs`);
       for (let glyph = start; glyph <= end; glyph++) glyphs.push([glyph, index + glyph - start]);
     }
     return glyphs;

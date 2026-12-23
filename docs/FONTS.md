@@ -318,6 +318,23 @@ The fonts run 41553727572 on the head of typeset#34 confirms the diagnosis on th
 - `indicSyllables` gives the syllables of a text. The tests use it with no font.
 
 
+## The limits of the work
+
+A font file can come from a source that you do not trust. A lookup of `GSUB` can start other lookups and itself. So a font of less than 1 KB can ask for work that does not end. These limits stop it:
+
+| Part of the font | Limit | Above the limit |
+|---|---|---|
+| Nested lookups of `GSUB` | 1024 operations for each UTF-16 unit of the text, and at least 16384 | The other substitutions of the text do not occur |
+| New glyphs of `GSUB` | 64 glyphs for each UTF-16 unit of the text, and at least 16384 | The other substitutions of the text do not occur |
+| Ranges of `cmap` | 1114112 code points, the number of Unicode | `readFont` throws an error |
+| Ranges of a Coverage table | 65536 glyphs | `widthBound` throws an error |
+
+- An operation is one nested lookup, or one subtable or rule of a nested lookup that does not match.
+- One text has one budget. `measureWidth` divides the text into words, and the words share the budget. `shapingBudget` gives the budget to a tool that applies the lookups itself.
+- HarfBuzz also has a limit for the operations and a limit for the glyphs of a text.
+- The test of the kerning contexts of `GPOS` reads each nested lookup one time for each depth and position.
+- The reader of `kern` stops after a subtable with more pairs than its length holds.
+
 ## The normalization (T1e)
 
 HarfBuzz normalizes each text before GSUB. The model did this only in the Indic shaper. This caused the error of the Latin Extended pages, at most 5.2 px.

@@ -3,7 +3,7 @@ import type { Reader } from "./binary.ts";
 import { readContextKerning } from "./context.ts";
 import { readGposKerning, readKernTable, IGNORE_BASE, IGNORE_LIGATURES, IGNORE_MARKS, type PairLookup } from "./kerning.ts";
 import { readTables, type Decompress, type TableMap } from "./sfnt.ts";
-import { defaultFeatures, readGlyphFilter, readSubstitutions, type GlyphFilter, type SubstitutionLookup } from "./substitution.ts";
+import { defaultFeatures, readGlyphFilter, readSubstitutions, shapingBudget, type GlyphFilter, type ShapingBudget, type SubstitutionLookup } from "./substitution.ts";
 import { readAdvances, readCharacterMap, readGlyphClasses, readHeader } from "./tables.ts";
 import { gvarAdvanceDeltas, readPointCounts, readTransformedPointCounts, type GlyphPoints } from "./gvar.ts";
 import { instanceAdvances, normalize, readAxes, readVariationStore, type Axis, type Instance } from "./variations.ts";
@@ -339,7 +339,7 @@ const noFallbackPosition: readonly string[] = ["thai", "lao ", "khmr", "mymr", "
 const noMarkZero: readonly string[] = ["hang", "khmr", ...indicScripts];
 
 /** The GSUB pass of one set of options: a function that gives the glyphs of one word, and the kerning lookups. */
-function shaperOf(font: Font, options: MeasureOptions): { substitute: (word: string) => number[]; kerning: readonly PairLookup[] } {
+function shaperOf(font: Font, options: MeasureOptions): { substitute: (word: string, budget: ShapingBudget) => number[]; kerning: readonly PairLookup[] } {
   const { script, features, shaper, kerning } = shapingOf(font, options);
   if (shaper === "indic") return { substitute: indicShaper(font, script, features), kerning };
   const classes = font.hasGlyphClasses === false && !noMarkZero.includes(script);
@@ -350,7 +350,7 @@ function shaperOf(font: Font, options: MeasureOptions): { substitute: (word: str
   // The shaper of Hangul has its own normalization in HarfBuzz: the mode `NONE` keeps each character with a glyph
   const normalizes = script !== "hang";
   const rules = { hasGlyph: (codePoint: number) => font.glyph(codePoint) !== 0, shortCircuit: true };
-  const substitute = (word: string): number[] => {
+  const substitute = (word: string, budget: ShapingBudget): number[] => {
     let codePoints = [...word].map((character) => character.codePointAt(0)!);
     let wordGlyphs = codePoints.map((codePoint) => font.glyph(codePoint));
     if (normalizes && (hasMark(word) || wordGlyphs.includes(0))) {
@@ -362,10 +362,10 @@ function shaperOf(font: Font, options: MeasureOptions): { substitute: (word: str
     const forms = joins ? joiningForms(codePoints) : [];
     const masks = joins || hides || zeroed.length > 0 ? codePoints.map((codePoint, i) => GLOBAL_MASK | (forms[i] === undefined ? 0 : 1 << joiningFeatures.indexOf(forms[i])) | (hides && isHidden(codePoint) ? IGNORABLE_MASK : 0) | (zeroed[i] === true ? ZEROED_MASK : 0)) : undefined;
     const before = hides ? [...wordGlyphs] : [];
-    for (const lookup of lookups) lookup.apply(wordGlyphs, masks, GLOBAL_MASK);
+    for (const lookup of lookups) lookup.apply(wordGlyphs, masks, GLOBAL_MASK, budget);
     for (const { stage, lookups: stageLookups } of stages) {
       const mask = stage.form === undefined ? GLOBAL_MASK : 1 << joiningFeatures.indexOf(stage.form);
-      for (const lookup of stageLookups) lookup.apply(wordGlyphs, masks, mask);
+      for (const lookup of stageLookups) lookup.apply(wordGlyphs, masks, mask, budget);
     }
     // A new glyph has the mask of its source: a default ignorable with a new id is not hidden
     return masks === undefined ? wordGlyphs : wordGlyphs.map((glyph, i) => {
@@ -392,14 +392,16 @@ export function glyphAdvances(font: Font, text: string, options: MeasureOptions 
 function shapedAdvances(font: Font, text: string, options: MeasureOptions): { glyphs: number[]; advances: number[] } {
   const { substitute, kerning } = shaperOf(font, options);
   const canvas = options.shaping === "canvas";
+  const budget = shapingBudget(text.length);
   const glyphs: number[] = [];
   const advances: number[] = [];
   for (const word of canvas ? canvasRuns(text).segments : shapingWords(text)) {
-    const wordGlyphs = substitute(canvas ? canvasText(word) : word);
+    const wordGlyphs = substitute(canvas ? canvasText(word) : word, budget);
     const wordAdvances = wordGlyphs.map((glyph) => font.advance(glyph));
     if (canvas) kern(font, kerning, wordGlyphs, wordAdvances);
-    glyphs.push(...wordGlyphs);
-    advances.push(...wordAdvances);
+    // One word can have more glyphs than a call can have arguments
+    for (const glyph of wordGlyphs) glyphs.push(glyph);
+    for (const advance of wordAdvances) advances.push(advance);
   }
   if (!canvas) kern(font, kerning, glyphs, advances);
   return { glyphs, advances };
@@ -470,9 +472,10 @@ function float32Width(font: Font, text: string, size: number, options: MeasureOp
   const xScale = Math.trunc(Math.fround(size) * 65536);
   const scale: PositionScale = { xScale, multiplier: Math.floor((xScale * 65536) / font.unitsPerEm), unitsPerEm: font.unitsPerEm };
   const pxPerUnit = size / font.unitsPerEm;
+  const budget = shapingBudget(text.length);
   let total = 0;
   for (const segment of canvasSegments(text)) {
-    const glyphs = substitute(canvasText(segment));
+    const glyphs = substitute(canvasText(segment), budget);
     // Skia gives each advance in single precision, and Blink cuts it to the 16.16 fixed point of HarfBuzz
     const positions = glyphs.map((glyph) => Math.trunc(Math.fround(font.advance(glyph) * pxPerUnit) * 65536));
     kern(font, kerning, glyphs, glyphs.map((glyph) => font.advance(glyph)), positions, scale);

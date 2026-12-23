@@ -11,12 +11,23 @@ import { coverageIndex } from "./tables.ts";
 export function readContextKerning(gpos: Reader, script: string, filter: GlyphFilter, zeroesMarks: boolean): ((glyphs: readonly number[]) => boolean)[] {
   const lookups = gpos.part(gpos.u16(8));
   const lookupAt = (index: number): Reader => lookups.part(lookups.u16(2 + index * 2));
+  // A rule can name one lookup many times, and each level multiplies this. So each lookup gets one answer for each depth
+  const changing = new Map<number, boolean>();
+  const changesAt = (index: number, depth: number): boolean => {
+    const key = depth * 0x10000 + index;
+    let known = changing.get(key);
+    if (known === undefined) {
+      known = subtablesOf(lookupAt(index), 9).some(([type, t]) => changes(type, t, depth));
+      changing.set(key, known);
+    }
+    return known;
+  };
   const changes = (type: number, t: Reader, depth: number): boolean => {
-    if (type === 7 || type === 8) return depth < 8 && (type === 7 ? contextRecords(t) : chainRecords(t)).some((record) => subtablesOf(lookupAt(record.lookupIndex), 9).some(([nested, table]) => changes(nested, table, depth + 1)));
+    if (type === 7 || type === 8) return depth < 8 && (type === 7 ? contextRecords(t) : chainRecords(t)).some((record) => changesAt(record.lookupIndex, depth + 1));
     // The bits 0x44 are XAdvance and its device table
     return type === 3 || ((type === 1 || type === 2) && ((t.u16(4) | (type === 2 ? t.u16(6) : 0)) & 0x44) !== 0);
   };
-  const applies = (index: number, glyphs: readonly number[], at: number, depth: number): boolean => {
+  const applies = (index: number, glyphs: readonly number[], at: number, depth: number, answers: Map<number, boolean>): boolean => {
     const lookup = lookupAt(index);
     const skip = lookupSkip(lookup, lookup.u16(2), filter);
     return !skip(glyphs[at]!) && subtablesOf(lookup, 9).some(([type, t]) => {
@@ -39,10 +50,24 @@ export function readContextKerning(gpos: Reader, script: string, filter: GlyphFi
       if (!covers(inputAt + 2, glyphs[at]!) || walk(at, -1, 4, t.u16(2)) < 0) return false;
       const last = walk(at, 1, inputAt + 4, t.u16(inputAt) - 1, positions);
       if (last < 0 || walk(last, 1, aheadAt + 2, t.u16(aheadAt)) < 0) return false;
-      return chainRecords(t).some((record) => record.sequenceIndex < positions.length && applies(record.lookupIndex, glyphs, positions[record.sequenceIndex]!, depth + 1));
+      return chainRecords(t).some((record) => {
+        if (record.sequenceIndex >= positions.length) return false;
+        const position = positions[record.sequenceIndex]!;
+        // One answer for each lookup, depth and position, as in `changesAt`
+        const key = ((depth + 1) * 0x10000 + record.lookupIndex) * glyphs.length + position;
+        let known = answers.get(key);
+        if (known === undefined) {
+          known = applies(record.lookupIndex, glyphs, position, depth + 1, answers);
+          answers.set(key, known);
+        }
+        return known;
+      });
     });
   };
   return pairLookupIndices(gpos, script)
     .filter((index) => subtablesOf(lookupAt(index), 9).some(([type, t]) => type !== 2 && changes(type, t, 0)))
-    .map((index) => (glyphs: readonly number[]) => glyphs.some((_, at) => applies(index, glyphs, at, 0)));
+    .map((index) => (glyphs: readonly number[]) => {
+      const answers = new Map<number, boolean>();
+      return glyphs.some((_, at) => applies(index, glyphs, at, 0, answers));
+    });
 }
