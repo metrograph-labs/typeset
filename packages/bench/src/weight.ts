@@ -10,6 +10,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import type { GateRecordCase } from "@mark1russell7/rigor-bench";
 import { buildSync } from "esbuild";
 
 /** The bytes of one entry. */
@@ -148,6 +149,25 @@ export function compareWeights(head: Weights, release: Weights, limit: number | 
     const row = { entry, minified: weight.minified, gzip: weight.gzip, releaseMinified: released?.minified ?? null, releaseGzip: released?.gzip ?? null, growth, over: cause !== undefined };
     return { ...row, ...(line === undefined ? {} : { line }), ...(cap === undefined ? {} : { cap }), ...(cause === undefined ? {} : { cause }) };
   });
+}
+
+/**
+ * This function gives the cases of the gate record. An entry has a case for its growth, for the limit of its line and
+ * for its cap. Each case has the `gzip` bytes and the limit. With a `null` limit, each case is a no-read.
+ * `repeat` tells that two measures of the head gave the same bytes. The gate also fails when they differ.
+ */
+export function weightRecordCases(rows: readonly WeightRow[], limit: number | null, repeat: boolean): GateRecordCase[] {
+  const read = (id: string, value: number, most: number | null | undefined): GateRecordCase =>
+    typeof most === "number" && limit !== null ? { case: id, outcome: value > most ? "beyond" : "pass", value, limit: most, unit: "bytes" } : { case: id, outcome: "no read", value, unit: "bytes" };
+  return [
+    ...rows.flatMap((row) => [
+      ...(row.cause === "no-line" ? [{ case: `${row.entry} has no line`, outcome: "beyond", value: row.gzip, unit: "bytes" }] : []),
+      ...(row.growth === null ? [] : [read(`${row.entry} growth`, row.growth, limit)]),
+      ...(row.line === undefined ? [] : [read(`${row.entry} line`, row.gzip, row.line.limitGzipBytes)]),
+      ...(row.cap === undefined ? [] : [read(`${row.entry} cap`, row.gzip, row.cap)]),
+    ]),
+    { case: "two measures of one tree", outcome: repeat ? "pass" : "beyond" },
+  ];
 }
 
 /** This function gives `true` when two measures of one tree give equal bytes for each entry. */

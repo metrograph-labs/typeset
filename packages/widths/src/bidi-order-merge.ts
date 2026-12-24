@@ -1,13 +1,14 @@
 /**
  * The command that joins the bidi order records of the browsers into one record (T13b, T13d). It writes the gate lines of
  * `bidi-order-gate.ts`. A mismatch in Chromium fails the command. A mismatch in Firefox or WebKit gives a warning only.
+ * Each run also writes the two gate records into the folder `GATE_RECORD_DIR`, also for a pass.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateRecord, gateRunPlace, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { readNames, type BrowserOrder } from "./bidi-order.ts";
-import { orderGateLines, type BrowserRecord } from "./bidi-order-gate.ts";
+import { orderGateLines, orderGateRecords, type BrowserRecord } from "./bidi-order-gate.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
 /** The lines of the script for the person who runs it. */
@@ -37,4 +38,5 @@ for (const [browser, record] of records) {
 const lines = orderGateLines(records);
 writeGateLine(lines.blink);
 writeGateLine(lines.others);
+for (const record of orderGateRecords(records)) writeGateRecord(gateRecord({ ...record, at: new Date(), ...gateRunPlace(process.env) }));
 if (lines.blink !== undefined) process.exitCode = 1;

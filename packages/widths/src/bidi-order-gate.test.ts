@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { readGateRecord } from "@mark1russell7/rigor-bench";
+import { afterEach, describe, expect, it } from "vitest";
 import { compareOrders, orderCase, type BrowserOrder } from "./bidi-order.ts";
-import { orderGateLines } from "./bidi-order-gate.ts";
+import { orderGateLines, orderGateRecords } from "./bidi-order-gate.ts";
 
 const cases = [orderCase("aבג"), orderCase("ab")];
 const good = compareOrders(cases, [[0, 2, 1], [0, 1]]);
@@ -33,5 +39,32 @@ describe("orderGateLines", () => {
     const lines = orderGateLines([["chromium", undefined], ["firefox", record("firefox")]]);
     expect(lines.blink).toMatchObject({ level: "error", outcome: "no read" });
     expect(lines.blink!.noReads.cases).toEqual(["chromium range", "chromium spans"]);
+  });
+});
+
+describe("orderGateRecords", () => {
+  it("keeps each read of a pass, and only the record of Chromium is enforced", () => {
+    const [blink, others] = orderGateRecords([["chromium", record("chromium")], ["webkit", record("webkit", bad)]]);
+    expect(blink).toMatchObject({ gate: "bidi-order-chromium", enforced: true });
+    expect(blink!.cases[0]).toEqual({ case: "chromium range", outcome: "pass", value: 0, limit: 0, unit: "texts" });
+    expect(others).toMatchObject({ gate: "bidi-order-others", enforced: false });
+    expect(others!.cases[1]).toEqual({ case: "webkit spans", outcome: "beyond", value: 1, limit: 0, unit: "texts" });
+  });
+});
+
+describe("the command that joins the records", () => {
+  const folder = mkdtempSync(join(tmpdir(), "bidi-order-"));
+  afterEach(() => rmSync(folder, { recursive: true, force: true }));
+
+  it("writes the two gate records for a pass", () => {
+    for (const browser of ["chromium", "firefox", "webkit"]) {
+      mkdirSync(join(folder, `bidi-order-${browser}`));
+      writeFileSync(join(folder, `bidi-order-${browser}`, "bidi-order.json"), JSON.stringify(record(browser)));
+    }
+    const script = fileURLToPath(new URL("./bidi-order-merge.ts", import.meta.url));
+    const run = spawnSync(process.execPath, [script, "--records", folder, "--out", join(folder, "out.json")], { encoding: "utf8", env: { ...process.env, GATE_RECORD_DIR: join(folder, "gates") } });
+    expect(run.status, run.stderr).toBe(0);
+    const kept = ["bidi-order-chromium", "bidi-order-others"].map((id) => readGateRecord(JSON.parse(readFileSync(join(folder, "gates", `${id}.json`), "utf8"))));
+    expect(kept.map((item) => [item?.gate, item?.outcome, item?.cases.length])).toEqual([["bidi-order-chromium", "pass", 2], ["bidi-order-others", "pass", 4]]);
   });
 });
