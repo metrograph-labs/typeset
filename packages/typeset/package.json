@@ -121,7 +121,7 @@
     "@mark1russell7/rigor-generators": "^0.2.0"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/cue": "^5.0.0",
     "@mark1russell7/layout-contract": "^0.12.0",
     "@mark1russell7/text": "^0.0.48",
     "@types/node": "^26.6.5",
