@@ -10,6 +10,7 @@ This package measures text and breaks it into lines. Each area has its own subpa
 | `@mark1russell7/typeset/hyphen/en-us`, `/de`, `/fr` | The hyphen patterns of one language, for the hook `hyphenate`. |
 | `@mark1russell7/typeset/measurer` | `fontAdvance`: the advance function of a layout engine, from the font files of the host. |
 | `@mark1russell7/typeset/text` | The `Text` rope: a text with its width, and edits that measure only the changed parts. |
+| `@mark1russell7/typeset/web-fonts` | The wait of a page for its web fonts, before it measures a text. |
 
 ## Line breaking
 
@@ -86,5 +87,25 @@ const layout = layoutText("The quick brown fox", { font: "16px Noto Sans", measu
 - The width of a run is `measureWidth` of `./fonts`, with the script of the run and the rules of one engine of `engines`.
 - The engine rows are `freetype` (Chromium on Linux), `coretext` (macOS) and `directwrite` (Windows).
 - `readFont` reads TrueType, OpenType and WOFF2 files. A WOFF2 file needs a Brotli decompress function, for example `brotliDecompressSync` of `node:zlib`.
+
+## The web fonts of a page
+
+A text has a different width in the fallback font. Thus a page measures its text after its web fonts come.
+
+```ts
+import { onWebFonts, waitForWebFonts } from "@mark1russell7/typeset/web-fonts";
+
+const stop = onWebFonts(() => drawAgain());
+
+const wait = await waitForWebFonts(['700 40px "Overpass"'], { limitMs: 1200 });
+if (wait.state === "failed") record(wait.error);
+draw();
+```
+
+- `onWebFonts` calls the page for each load of new fonts, and it gives the function that stops the calls.
+- `waitForWebFonts` waits for the late style sheets, and then for the fonts. Its result is `loaded`, `late` or `failed`, and it does not throw.
+- A late style sheet has `media="print"` until it comes. Before that, `document.fonts.ready` resolves at once, and the page knows no web font.
+- The option `lateSheets` is the selector of these sheets. A print sheet that is in the page already gives no wait.
+- `measuresBeforeFonts(sources)` finds a page that measures its text with no wait, from the text of its files. It is a check for a test.
 
 The repository [metrograph-labs/typeset](https://github.com/metrograph-labs/typeset) has the report of the breakers in `docs/BREAKING.md`.
