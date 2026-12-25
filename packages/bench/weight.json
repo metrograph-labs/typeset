@@ -44,6 +44,12 @@
       "baseGzipBytes": 15349,
       "run": "42689294965",
       "reason": "T14f adds the entry at 15349 bytes, the first CI measure at head 00d1fa9. The T14f prediction gave a limit of 15000 bytes before the code. The set of hyph-es.tex is 349 bytes (2.3%) larger, so that outcome is a miss. As for T14, the limit is the first CI measure. The line is a ratchet: a rise needs a PR that tells its reason."
+    },
+    "./web-fonts": {
+      "limitGzipBytes": 670,
+      "baseGzipBytes": 670,
+      "run": "local",
+      "reason": "T20 adds the entry. It had no prediction, so the limit is the first measure, as for T14. The measure is from weight-main.ts on a development machine, and the weight job of the pull request measures it again. The line is a ratchet: a rise needs a PR that tells its reason."
     }
   },
   "caps": {

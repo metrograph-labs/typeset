@@ -141,6 +141,20 @@ wordBreaksOf: build/segmentation.d.ts#wordBreaksOf
 Text: build/chunks/text.d.ts#Text
 type TextOptions: build/chunks/text.d.ts#TextOptions
 
+## ./web-fonts (build/web-fonts.d.ts): names
+
+FONT_WAIT_MS: build/web-fonts.d.ts#FONT_WAIT_MS
+FontPage: build/web-fonts.d.ts#FontPage
+FontSheetLink: build/web-fonts.d.ts#FontSheetLink
+FontSourcePatterns: build/web-fonts.d.ts#FontSourcePatterns
+FontWait: build/web-fonts.d.ts#FontWait
+FontWaitOptions: build/web-fonts.d.ts#FontWaitOptions
+LATE_SHEET: build/web-fonts.d.ts#LATE_SHEET
+PageFonts: build/web-fonts.d.ts#PageFonts
+measuresBeforeFonts: build/web-fonts.d.ts#measuresBeforeFonts
+onWebFonts: build/web-fonts.d.ts#onWebFonts
+waitForWebFonts: build/web-fonts.d.ts#waitForWebFonts
+
 ## Declarations
 
 ### build/bidi.d.ts#BidiClass
@@ -612,3 +626,63 @@ export declare function wordBreaks(text: string): readonly number[];
 
 ### build/segmentation.d.ts#wordBreaksOf
 export declare function wordBreaksOf(words: readonly string[]): readonly (readonly number[])[];
+
+### build/web-fonts.d.ts#FONT_WAIT_MS
+export declare const FONT_WAIT_MS = 1500;
+
+### build/web-fonts.d.ts#FontPage
+export interface FontPage {
+  querySelectorAll(selector: string): Iterable<unknown>;
+  readonly fonts?: PageFonts | undefined;
+}
+
+### build/web-fonts.d.ts#FontSheetLink
+export interface FontSheetLink {
+  readonly sheet?: unknown;
+  addEventListener(type: "load" | "error", listener: () => void, options: {
+    readonly once: true;
+  }): void;
+}
+
+### build/web-fonts.d.ts#FontSourcePatterns
+export interface FontSourcePatterns {
+  readonly webFont?: RegExp | undefined;
+  readonly measure?: RegExp | undefined;
+  readonly wait?: RegExp | undefined;
+}
+
+### build/web-fonts.d.ts#FontWait
+export type FontWait = {
+  readonly state: "loaded";
+} | {
+  readonly state: "late";
+} | {
+  readonly state: "failed";
+  readonly error: unknown;
+};
+
+### build/web-fonts.d.ts#FontWaitOptions
+export interface FontWaitOptions {
+  readonly limitMs?: number | undefined;
+  readonly lateSheets?: string | undefined;
+  readonly page?: FontPage | undefined;
+}
+
+### build/web-fonts.d.ts#LATE_SHEET
+export declare const LATE_SHEET = "link[rel=\"stylesheet\"][media=\"print\"]";
+
+### build/web-fonts.d.ts#PageFonts
+export interface PageFonts {
+  addEventListener(type: "loadingdone", listener: () => void): void;
+  removeEventListener(type: "loadingdone", listener: () => void): void;
+  load(font: string): PromiseLike<unknown>;
+}
+
+### build/web-fonts.d.ts#measuresBeforeFonts
+export declare function measuresBeforeFonts(sources: readonly string[], patterns?: FontSourcePatterns): boolean;
+
+### build/web-fonts.d.ts#onWebFonts
+export declare function onWebFonts(again: () => void, page?: FontPage): () => void;
+
+### build/web-fonts.d.ts#waitForWebFonts
+export declare function waitForWebFonts(fonts: readonly string[], options?: FontWaitOptions): Promise<FontWait>;
