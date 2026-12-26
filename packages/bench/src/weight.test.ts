@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { capOf, compareWeights, publicEntries, sameWeights, weighTree, type CapLines, type Weights } from "./weight.ts";
+import { capOf, compareWeights, publicEntries, sameWeights, weighTree, weightRecordCases, type CapLines, type Weights } from "./weight.ts";
 
 const weights = (gzip: Record<string, number>): Weights => Object.fromEntries(Object.entries(gzip).map(([entry, bytes]) => [entry, { minified: bytes * 2, gzip: bytes, files: {} }]));
 
@@ -108,5 +108,42 @@ describe("weighTree", () => {
     // The kerning of a context is in the reader of a font, and `./fonts/inspect` does not read a font
     expect(Object.keys(measured["./fonts/inspect"]!.files).filter((path) => path.endsWith("fonts/context.ts"))).toEqual([]);
     expect(Object.keys(measured["./fonts"]!.files).filter((path) => path.endsWith("fonts/context.ts"))).toHaveLength(1);
+  });
+});
+
+describe("weightRecordCases", () => {
+  const release = weights({ ".": 1000 });
+  const read = (head: Weights, limit: number | null, lines = {}, caps: CapLines = {}) => weightRecordCases(compareWeights(head, release, limit, lines, caps), limit, true);
+
+  it("keeps the growth of an entry that passes, with its limit", () => {
+    expect(read(weights({ ".": 1100 }), 100)).toEqual([
+      { case: ". growth", outcome: "pass", value: 100, limit: 100, unit: "bytes" },
+      { case: "two measures of one tree", outcome: "pass" },
+    ]);
+  });
+
+  it("gives beyond for one byte over the limit, and for a new entry with no line", () => {
+    const cases = read(weights({ ".": 1101, "./new": 10 }), 100);
+    expect(cases.filter((item) => item.outcome === "beyond")).toEqual([
+      { case: ". growth", outcome: "beyond", value: 101, limit: 100, unit: "bytes" },
+      { case: "./new has no line", outcome: "beyond", value: 10, unit: "bytes" },
+    ]);
+  });
+
+  it("gives beyond when two measures of one tree differ", () => {
+    expect(weightRecordCases([], 100, false)).toEqual([{ case: "two measures of one tree", outcome: "beyond" }]);
+  });
+
+  it("agrees with the gate on each row that fails", () => {
+    const line = { limitGzipBytes: 50, baseGzipBytes: 40, prediction: "a test" };
+    for (const gzip of [40, 50, 51, 200]) {
+      const rows = compareWeights(weights({ ".": 1000, "./new": gzip }), release, 100, { "./new": line } as never);
+      const over = rows.some((row) => row.over);
+      expect(weightRecordCases(rows, 100, true).some((item) => item.outcome === "beyond")).toBe(over);
+    }
+  });
+
+  it("gives a no-read for each case with a null limit", () => {
+    expect(read(weights({ ".": 1101 }), null)[0]).toEqual({ case: ". growth", outcome: "no read", value: 101, unit: "bytes" });
   });
 });

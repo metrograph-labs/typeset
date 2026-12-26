@@ -1,6 +1,11 @@
-import { writeGateLine } from "@mark1russell7/rigor-bench";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { readGateRecord, writeGateLine } from "@mark1russell7/rigor-bench";
 import { describe, expect, it } from "vitest";
-import { allArms, bidiProbeGate, noReadGates, scoreAll, type ArmFile } from "./score.ts";
+import { allArms, bidiProbeCases, bidiProbeGate, noReadGates, scoreAll, type ArmFile } from "./score.ts";
 import { sequenceEntries } from "./sequences.ts";
 
 describe("the no-read lines of the fonts scorer", () => {
@@ -67,5 +72,28 @@ describe("the bidi probe gate of T13c", () => {
     const gate = bidiProbeGate(files);
     expect(gate?.level).toBe("error");
     expect(gate?.noReads.cases).toEqual(["linux-1", "windows-1"]);
+  });
+
+  it("keeps the largest distance of each arm for the gate record, also for a pass", () => {
+    const files = new Map(allArms.map((name) => [name, arm((id) => (name === "macos-2" && id === ids[3] ? -0.75 : 0.25))]));
+    files.delete("linux-1");
+    const cases = bidiProbeCases(files);
+    expect(cases).toHaveLength(allArms.length);
+    expect(cases.find((item) => item.case === "linux-1")).toEqual({ case: "linux-1", outcome: "no read" });
+    expect(cases.find((item) => item.case === "macos-2")).toEqual({ case: "macos-2", outcome: "beyond", value: 0.75, limit: 0.5, unit: "px" });
+    expect(cases.find((item) => item.case === "windows-1")).toEqual({ case: "windows-1", outcome: "pass", value: 0.25, limit: 0.5, unit: "px" });
+  });
+
+  it("writes the gate record of the command", () => {
+    const folder = mkdtempSync(join(tmpdir(), "fonts-score-"));
+    try {
+      const script = fileURLToPath(new URL("./score.ts", import.meta.url));
+      const run = spawnSync(process.execPath, [script, folder, "--out", join(folder, "outcomes.json")], { encoding: "utf8", env: { ...process.env, GATE_RECORD_DIR: join(folder, "gates") } });
+      const kept = readGateRecord(JSON.parse(readFileSync(join(folder, "gates", "fonts-bidi-probe.json"), "utf8")));
+      expect(run.status, run.stderr).toBe(1);
+      expect([kept?.outcome, kept?.enforced, kept?.cases.length]).toEqual(["no read", true, allArms.length]);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });
