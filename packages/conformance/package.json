@@ -27,7 +27,7 @@
     "@mark1russell7/text": "^0.0.51",
     "@mark1russell7/typeset": "workspace:*",
     "esbuild": "^0.28.2",
-    "polite-crawler": "^0.7.14"
+    "polite-crawler": "^0.8.0"
   },
   "devDependencies": {
     "@mark1russell7/cue": "^7.0.0",

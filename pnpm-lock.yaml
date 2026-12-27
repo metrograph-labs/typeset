@@ -286,8 +286,8 @@ importers:
         specifier: ^0.28.2
         version: 0.28.2
       polite-crawler:
-        specifier: ^0.7.14
-        version: 0.7.14(@opentelemetry/api@1.10.0)(playwright-core@1.66.1)
+        specifier: ^0.8.0
+        version: 0.8.7(playwright-core@1.66.1)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^7.0.0
@@ -982,6 +982,10 @@ packages:
     resolution: {integrity: sha512-Jyrbf3BslsR3O4UI08ccTOL65+AO/GJxCcn25oK87WcPJpSxxr+nT38WpYaClQS7dxpuPjff4wIsjkXd5BpveQ==}
     engines: {node: '>=22.12'}
     hasBin: true
+
+  '@mark1russell7/text@0.0.28':
+    resolution: {integrity: sha512-U8yHa7xHpvb//aLjTyowHF4hksms/VKGyDKsyj+2sQcmFZWEUfluUilbhVsj7TxruMb/yv8tp65TtU8ZFAWgbw==}
+    engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.30':
     resolution: {integrity: sha512-QGryxFTutzBexpnOS/rZFs0fDpTH3XB+Vv+DbN6p87ftvnfNU4NZ/SPY0FXKUYRnoXtvq1mxgYiaCZ7faQaJgA==}
@@ -1826,8 +1830,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  polite-crawler@0.7.14:
-    resolution: {integrity: sha512-OI00DyKt/p1MAE3FCvW7xvB1hmqSLI3U03NHRKlYWKCnqSkgZxBi23ZFiNHnCsUAmY56sag4J7wXTrL75Tv9Kw==}
+  polite-crawler@0.8.7:
+    resolution: {integrity: sha512-RCd+De/as8a1OOJiIRyrc+HZMzR2bKRP2KgjNNd1OEIz5Vj+4/AsePZvqqLKA/JGbUMruPMFV0nyUzzhZSkTRA==}
     engines: {node: '>=22.19'}
     hasBin: true
     peerDependencies:
@@ -2031,13 +2035,15 @@ packages:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
-  unpdf@1.9.1:
-    resolution: {integrity: sha512-nO1npM2kNyd4hj1fKzUVU6bvnWjDSxI97eycM/DgzI83dYyW+pNRI9NeMQVEfef8fI3Q06i9lkMeE1HxrQqKoA==}
-    engines: {node: '>=22'}
+  unpdf@2.2.3:
+    resolution: {integrity: sha512-fDdQW4Wh+fYow4W0/Cid+Hh4ql1hw3RxhpwXCVHrDzwOpcptqww5QejjssClz7l/srO1S8ObdYswXQbtg+bjbg==}
     peerDependencies:
       '@napi-rs/canvas': ^0.1.69 || ^1.0.0
+      pdfjs-dist: '*'
     peerDependenciesMeta:
       '@napi-rs/canvas':
+        optional: true
+      pdfjs-dist:
         optional: true
 
   verkit@0.5.0:
@@ -2571,6 +2577,8 @@ snapshots:
   '@mark1russell7/template-cli@0.2.0':
     dependencies:
       '@clack/prompts': 1.9.0
+
+  '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/text@0.0.30': {}
 
@@ -3209,24 +3217,26 @@ snapshots:
     dependencies:
       playwright-core: 1.66.1
 
-  polite-crawler@0.7.14(@opentelemetry/api@1.10.0)(playwright-core@1.66.1):
+  polite-crawler@0.8.7(playwright-core@1.66.1):
     dependencies:
       '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)
       '@mark1russell7/sqlite': 0.3.12
+      '@mark1russell7/text': 0.0.28
       '@mozilla/readability': 0.6.0
+      '@opentelemetry/api': 1.10.0
       linkedom: 0.18.15
       undici: 8.14.1
-      unpdf: 1.9.1
+      unpdf: 2.2.3
     optionalDependencies:
       playwright-core: 1.66.1
     transitivePeerDependencies:
       - '@grpc/grpc-js'
       - '@napi-rs/canvas'
-      - '@opentelemetry/api'
       - amqplib
       - canvas
       - ioredis
       - mongodb
+      - pdfjs-dist
       - pg
       - ws
       - zod
@@ -3425,7 +3435,7 @@ snapshots:
 
   undici@8.14.1: {}
 
-  unpdf@1.9.1: {}
+  unpdf@2.2.3: {}
 
   verkit@0.5.0: {}
 
