@@ -32,7 +32,7 @@ jobs:
       match: ${{ steps.changes.outputs.match }}
     steps:
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+        uses: mark1russell7/template/.github/actions/changes@f9a78ec298ae46f319742806d340df697b2ffdb1 # main
         with:
           paths: |
             packages/conformance/src/hyphen/train.ts
@@ -66,12 +66,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/hyphen
           key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@f9a78ec298ae46f319742806d340df697b2ffdb1 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@f9a78ec298ae46f319742806d340df697b2ffdb1 # main
         with:
           args: --frozen-lockfile --filter @typeset/conformance...
       - name: Install patgen
@@ -106,12 +106,12 @@ jobs:
         with:
           path: ${{ runner.temp }}/hyphen
           key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@f9a78ec298ae46f319742806d340df697b2ffdb1 # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@f9a78ec298ae46f319742806d340df697b2ffdb1 # main
         with:
           args: --frozen-lockfile --filter @typeset/conformance...
       - name: Score the lists
@@ -130,6 +130,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@f9a78ec298ae46f319742806d340df697b2ffdb1 # main
         with:
           needs: ${{ toJSON(needs) }}

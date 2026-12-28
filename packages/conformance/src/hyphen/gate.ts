@@ -10,7 +10,7 @@ import { hyphenator, type HyphenSource } from "@mark1russell7/typeset/hyphen";
 import { buildSync, version } from "esbuild";
 import { hintedReport, type HintedReport, type HintFile } from "./hinted.ts";
 import { parsePatterns, setSource } from "./patterns.ts";
-import { floorFaults, hyphenFiles, originOf, texHyphenCommit, type HyphenFile } from "./sources.ts";
+import { floorFaults, hyphenFiles, texHyphenCommit, type HyphenFile } from "./sources.ts";
 import { classReport, countDefects, parseForms, referenceRules, rulesOf, type ClassReport, type ReferenceFile, type RuleCount } from "./classes.ts";
 import { makeLayer, withLayer, type Layer } from "./layer.ts";
 import { parseLexique, type ReferenceList } from "./lexique.ts";
@@ -160,19 +160,19 @@ export function recordDifferences(committed: HyphenRecord, fresh: HyphenRecord):
   return problems;
 }
 
-/** This function does the checks of the gate. `textOf` gives the text of a pattern file after it checks the SHA-256. With `write`, it writes the modules and the record. */
-export async function hyphenGate(root: string, textOf: (file: HyphenFile) => Promise<string>, referenceText: (file: ReferenceFile) => Promise<string>, write: boolean): Promise<{ readonly problems: readonly string[]; readonly record: HyphenRecord; readonly misses: MissRecord }> {
+/** This function does the checks of the gate. `textOf` gives the text of a pinned file. With `write`, it writes the modules and the record. */
+export function hyphenGate(root: string, textOf: (file: Pick<HyphenFile | ReferenceFile, "name">) => string, write: boolean): { readonly problems: readonly string[]; readonly record: HyphenRecord; readonly misses: MissRecord } {
   const paths = hyphenPaths(root);
   const problems: string[] = [];
   const made: Omit<LanguageRecord, "weight">[] = [];
   const missed: [string, LanguageMisses][] = [];
   for (const file of hyphenFiles) {
     const list = readFileSync(paths.words(file.language), "utf8");
-    const text = await textOf(file);
+    const text = textOf(file);
     const rules = referenceRules[file.language];
     let reference: { readonly layer: Layer; readonly full: ReferenceList } | undefined;
     if (rules !== undefined) {
-      const full = parseLexique(await referenceText(rules.list));
+      const full = parseLexique(textOf(rules.list));
       const layer = makeLayer(file.language, parsePatterns(text), full, rules);
       const layerText = `${JSON.stringify(layer, null, 2)}
 `;
@@ -198,8 +198,7 @@ export async function hyphenGate(root: string, textOf: (file: HyphenFile) => Pro
       parts = hintedReport(hints, parseWords(list), set.hyphenate, set.left, set.right, { runs: hintedRuns, seed: hints.seed });
       problems.push(...floorFaults(`${file.language} hinted`, parts.hinted, file.hinted.floor));
     }
-    // The record keeps the origin of the list. The mirrors are places to fetch from, so a new mirror does not change the record.
-    made.push({ file: file.name, commit: texHyphenCommit, sha256: file.sha256, license: file.license, patterns: set.patterns, exceptions: set.exceptions, list: originOf(file.list), sample: sampleHash(list), score: set.score, found: share(set.score.both, set.score.listed), foundAll: share(set.score.both, set.score.places), confirmed: share(set.score.both, set.score.given), fHalf: fHalf(set.score), ...(parts === undefined ? {} : { parts }) });
+    made.push({ file: file.name, commit: texHyphenCommit, sha256: file.sha256, license: file.license, patterns: set.patterns, exceptions: set.exceptions, list: file.list, sample: sampleHash(list), score: set.score, found: share(set.score.both, set.score.listed), foundAll: share(set.score.both, set.score.places), confirmed: share(set.score.both, set.score.given), fHalf: fHalf(set.score), ...(parts === undefined ? {} : { parts }) });
   }
   const languages = Object.fromEntries(made.map((language, index) => [hyphenFiles[index]!.language, { ...language, weight: weighEntry(paths.source(hyphenFiles[index]!.language)) }]));
   const record: HyphenRecord = { schema: "typeset-hyphen/1", esbuild: version, gzipLevel: 9, matcher: weighEntry(paths.matcher), languages };

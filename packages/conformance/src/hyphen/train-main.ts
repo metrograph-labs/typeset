@@ -1,10 +1,10 @@
 /**
  * This command trains the `en-us` set with `patgen` on the training half of Moby Hyphenator II. It scores the set and the
- * shipped set on the held-out half and on the TUGboat exceptions. The field `--folder` keeps the downloads and the work files,
+ * shipped set on the held-out half and on the TUGboat exceptions. The field `--folder` keeps the pinned files and the work files,
  * and `--patgen` names the program. With `--write`, the command writes the patterns and the record in `data/hyphen`. Without
  * it, the command exits with 1 when a new run differs from the committed files. A workflow in CI starts it.
  *
- * When no host gives a list, the command ends with 0 and the warning "no read". With `--write`, it ends with 1.
+ * When the store gives no answer, the command ends with 0 and the warning "no read". With `--write`, it ends with 1.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { hyphenator } from "@mark1russell7/typeset/hyphen";
 import { hyphenate as shipped } from "@mark1russell7/typeset/hyphen/en-us";
-import { pinnedReader, sha256Of } from "../pinned.ts";
+import { openPinned, sha256Of } from "@typeset/corpus/pinned";
 import { hyphenFiles, tugboatExceptions } from "./sources.ts";
 import { compareSets, levelAnswers, listedForms, patgenPatterns, ratesOf, splitForms, texExceptionForms, translateFile, wordCounts, type TrainParams } from "./train.ts";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -28,12 +28,12 @@ const data = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "
 const paths = { params: join(data, "en-us-train-params.json"), patterns: join(data, "en-us-moby.pat"), record: join(data, "en-us-train.json") };
 const params = JSON.parse(readFileSync(paths.params, "utf8")) as TrainParams;
 const runs = Number(values.runs ?? 10000);
-mkdirSync(folder, { recursive: true });
 
 const moby = hyphenFiles.find((file) => file.language === "en-us")!.list;
-const read = pinnedReader(folder, { title: "Train en-us", gate: values.write !== true, record: values.out === undefined ? undefined : join(values.out, "no-read.json") });
-const mobyText = (await read("mhyph.txt", moby)).toString("latin1");
-const tugText = (await read("ushyphex.tex", tugboatExceptions)).toString("utf8");
+const pinned = await openPinned("hyphen-train", folder, { title: "Train en-us", noRead: values.write === true ? "fail" : "warn", record: values.out === undefined ? undefined : join(values.out, "no-read.json") });
+printer.line(pinned.line);
+const mobyText = pinned.read("mhyph.txt").toString("latin1");
+const tugText = pinned.read("ushyphex.tex").toString("utf8");
 
 // The forms of Moby: each single word in lowercase, with a hyphen at each place. draw.ts uses the same filter.
 const listed = listedForms(mobyText.split(/\r?\n/u).filter((line) => /^[a-z¥]+$/u.test(line)).map((line) => line.replaceAll("¥", "-")));
