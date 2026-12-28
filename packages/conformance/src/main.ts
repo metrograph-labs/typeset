@@ -1,25 +1,24 @@
 /**
- * The Unicode gate of typeset. This command reads the test files of the pinned version, checks each SHA-256, and scores the
+ * The Unicode gate of typeset. This command reads the pinned test files from a folder or the store, and scores the
  * break functions and the bidi resolver. It exits with 1 when a failed test has no reason in `data/reasons.json`.
  * `docs/UNICODE.md` tells the rule. The command also holds the gate of the language sets of `./hyphen`. `docs/HYPHENATION.md`
  * tells that rule.
  *
- * When no host gives a pinned file, the command has no score. It ends with 0 and the warning "no read". With `--write`, it ends with 1.
+ * When the store gives no answer, the command has no score. It ends with 0 and the warning "no read". With `--write`, it ends with 1.
  */
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { unicodeVersion as bidiTableVersion } from "@mark1russell7/typeset/bidi";
 import { canvasWords } from "@mark1russell7/typeset/fonts/inspect";
 import { graphemes, lineBreaks, unicodeVersion as tableVersion, wordBreaks } from "@mark1russell7/typeset/segmentation";
+import { openPinned } from "@typeset/corpus/pinned";
 import { eachBidiTest, eachCharacterTest, resolveCharacterTest, resolveClassTest, scoreBidi, type BidiScore } from "./bidi.ts";
 import { classOf, offsetsOf, unlistedFailures, type Reasons } from "./check.ts";
 import { hyphenGate } from "./hyphen/gate.ts";
-import { hyphenUrl } from "./hyphen/sources.ts";
 import { parseTests, scoreTests, type Score } from "./parse.ts";
-import { pinnedReader } from "./pinned.ts";
-import { fileUrl, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
+import { nameOf, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
 import { bidiTableSource, makeBidiTable, makeTable, tableSource } from "./tables.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 
@@ -28,23 +27,19 @@ const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, out: { type: "string" }, write: { type: "boolean" } } });
 if (values.folder === undefined) throw new Error("give the folder of the Unicode files with --folder");
-const folder = values.folder;
 const here = dirname(fileURLToPath(import.meta.url));
 const tablePath = join(here, "..", "..", "typeset", "src", "segmentation", "line-table.ts");
 const bidiTablePath = join(here, "..", "..", "typeset", "src", "bidi", "table.ts");
 
-/** This function gives the bytes of a pinned file. It downloads the file when the folder does not have the correct bytes. */
-const read = pinnedReader(folder, { title: "Unicode conformance", gate: values.write !== true, record: values.out });
-
-/** This function gives the text of a pinned file. */
-const pinnedText = async (name: string, url: string, sha256: string): Promise<string> => (await read(name, { url, sha256 })).toString("utf8");
+/** The pinned files of the gate, after the check of each SHA-256. */
+const pinned = await openPinned("conformance", values.folder, { title: "Unicode conformance", noRead: values.write === true ? "fail" : "warn", record: values.out });
+printer.line(pinned.line);
 
 /** This function gives the text of a file of the Unicode Character Database. */
-const textOf = (file: UnicodeFile): Promise<string> => pinnedText(file.path.replace(/^.*\//u, ""), fileUrl(file), file.sha256);
+const textOf = (file: UnicodeFile): string => pinned.read(nameOf(file)).toString("utf8");
 
-mkdirSync(folder, { recursive: true });
-const table = tableSource(makeTable(await textOf(propertyFiles.lineBreak), await textOf(propertyFiles.eastAsianWidth)), unicodeVersion);
-const bidiTable = bidiTableSource(makeBidiTable(await textOf(propertyFiles.bidiClass), await textOf(propertyFiles.bidiBrackets)), unicodeVersion);
+const table = tableSource(makeTable(textOf(propertyFiles.lineBreak), textOf(propertyFiles.eastAsianWidth)), unicodeVersion);
+const bidiTable = bidiTableSource(makeBidiTable(textOf(propertyFiles.bidiClass), textOf(propertyFiles.bidiBrackets)), unicodeVersion);
 if (values.write) {
   writeFileSync(tablePath, table);
   writeFileSync(bidiTablePath, bidiTable);
@@ -58,18 +53,18 @@ if (bidiTableVersion !== unicodeVersion) problems.push(`the bidi table has Unico
 if (readFileSync(tablePath, "utf8") !== table) problems.push("the committed table differs from the table of the property files");
 if (readFileSync(bidiTablePath, "utf8") !== bidiTable) problems.push("the committed bidi table differs from the table of the property files");
 
-const hyphens = await hyphenGate(join(here, "..", "..", ".."), (file) => pinnedText(file.name, hyphenUrl(file), file.sha256), (file) => pinnedText(file.name, file.url, file.sha256), values.write === true);
+const hyphens = hyphenGate(join(here, "..", "..", ".."), (file) => pinned.read(file.name).toString("utf8"), values.write === true);
 problems.push(...hyphens.problems);
 
-const wordTests = parseTests(await textOf(testFiles.word));
+const wordTests = parseTests(textOf(testFiles.word));
 const scores: Record<string, Score> = {
-  grapheme: scoreTests(parseTests(await textOf(testFiles.grapheme)), (text) => offsetsOf(graphemes(text))),
+  grapheme: scoreTests(parseTests(textOf(testFiles.grapheme)), (text) => offsetsOf(graphemes(text))),
   word: scoreTests(wordTests, wordBreaks),
-  line: scoreTests(parseTests(await textOf(testFiles.line)), (text) => lineBreaks(text).map((place) => place.offset)),
+  line: scoreTests(parseTests(textOf(testFiles.line)), (text) => lineBreaks(text).map((place) => place.offset)),
 };
 const blink = scoreTests(wordTests, (text) => offsetsOf(canvasWords(text)));
-const bidiFile = await textOf(testFiles.bidi);
-const characterFile = await textOf(testFiles.bidiCharacter);
+const bidiFile = textOf(testFiles.bidi);
+const characterFile = textOf(testFiles.bidiCharacter);
 const started = performance.now();
 const bidiScores: Record<string, BidiScore> = {};
 for (const [name, score] of Object.entries(scoreBidi((visit) => eachBidiTest(bidiFile, visit), resolveClassTest))) bidiScores[`bidi.${name}`] = score;

@@ -282,12 +282,12 @@ importers:
       '@mark1russell7/typeset':
         specifier: workspace:*
         version: link:../typeset
+      '@typeset/corpus':
+        specifier: workspace:*
+        version: link:../corpus
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
-      polite-crawler:
-        specifier: ^0.7.14
-        version: 0.7.14(@opentelemetry/api@1.10.0)(playwright-core@1.66.1)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^7.0.0
@@ -307,9 +307,18 @@ importers:
 
   packages/corpus:
     dependencies:
+      '@mark1russell7/rigor-bench':
+        specifier: ^0.5.1
+        version: 0.5.1(esbuild@0.28.2)
       '@mark1russell7/rigor-generators':
         specifier: ^0.2.0
         version: 0.2.12
+      '@mark1russell7/text':
+        specifier: ^0.0.51
+        version: 0.0.51
+      polite-crawler:
+        specifier: ^0.7.14
+        version: 0.7.14(@opentelemetry/api@1.10.0)(playwright-core@1.66.1)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^7.0.0
