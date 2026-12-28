@@ -4,7 +4,8 @@ The gates of this repository read files that other projects publish: the Unicode
 
 ## The rule
 
-- The manifest `pinned.json` lists each file with its origin, its SHA-256, its size and its group.
+- The manifest `pinned.json` lists each file with its URL, its SHA-256, its size and its group.
+- The URL is the origin of the file. For the three lists of `en-us`, it is a mirror, because the hosts of the origins often refuse a program. Only the refresh reads the URL.
 - The store is the release `pinned-files` of this repository, with one asset for each file. The name of an asset starts with the first 16 digits of the SHA-256.
 - One reader gives the files to each gate: `openPinned` of `@typeset/corpus/pinned`. A gate names itself, and it can read only the files of its groups.
 - The reader keeps a file of the folder that has the correct SHA-256. It gets each other file from the store.
@@ -32,7 +33,7 @@ A "no read" is not a pass and not a failure of the change. The record of the job
 | `webster` | `webster-1913.txt` | Public domain | Hyphen train, `cause` |
 | `fonts` | 15 font files | SIL Open Font License | Fonts, `widths`, and Bench, `bench` |
 
-The command `pnpm pinned` lists each file with its asset, its SHA-256 and its gates.
+The command `pnpm pinned` lists each file with its asset, its SHA-256 and its jobs.
 
 To compare the store with the manifest, do these steps:
 
@@ -46,4 +47,4 @@ To compare the store with the manifest, do these steps:
 3. Start `pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest ../../pinned.json --folder <folder>`.
 4. Push the change.
 
-The command of step 3 gets each file that the store does not have from its origin. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each origin gives the same bytes as before.
+The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. No workflow starts this command, so a person starts it before a merge.

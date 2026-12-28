@@ -12,7 +12,7 @@ const printer = createPrinter({ out: process.stdout, err: process.stderr });
 async function main(): Promise<void> {
   const folder = process.argv[2];
   if (folder === undefined) throw new Error("give the folder of the fonts");
-  printer.line((await openPinned("fonts", folder, { title: "Fonts", noRead: "fail" })).line);
+  printer.line((await openPinned("fonts", folder, { title: "Pinned fonts", noRead: "fail" })).line);
 }
 
 if (import.meta.main) await main();

@@ -10,7 +10,7 @@ describe("pinnedRows", () => {
     const rows = new Map(pinnedRows(manifest).map((row) => [row.file, row]));
     expect(rows.size).toBe(32);
     expect(rows.get("mhyph.txt")).toMatchObject({ asset: "eeb30474c86b8af3-mhyph.txt", gates: ["hyphen-train", "hyphen-cause"] });
-    expect(rows.get("noto-sans.ttf")).toMatchObject({ asset: "bfb7bb691513f12e-noto-sans.ttf", gates: ["fonts", "bench"] });
+    expect(rows.get("noto-sans.ttf")).toMatchObject({ asset: "bfb7bb691513f12e-noto-sans.ttf", gates: ["fonts"] });
   });
 });
 

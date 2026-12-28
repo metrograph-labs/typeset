@@ -19,11 +19,11 @@ export type { PinnedClient, PinnedFile, PinnedManifest };
 const requestLimitMs = 60_000;
 
 /** A gate that reads pinned files. */
-export type PinnedGate = "conformance" | "hyphen-train" | "hyphen-cause" | "fonts" | "bench";
+export type PinnedGate = "conformance" | "hyphen-train" | "hyphen-cause" | "fonts";
 
 /** The place of a gate in CI, and the groups of `pinned.json` that it reads. */
 export interface GateFiles {
-  /** The workflow and the job of the gate. */
+  /** The workflow and the job of the gate. Two jobs can start the same command. */
   readonly job: string;
   readonly groups: readonly string[];
 }
@@ -33,8 +33,7 @@ export const pinnedGates: Readonly<Record<PinnedGate, GateFiles>> = {
   conformance: { job: "CI, conformance", groups: ["unicode", "patterns", "lexique"] },
   "hyphen-train": { job: "Hyphen train, train", groups: ["en-us-lists"] },
   "hyphen-cause": { job: "Hyphen train, cause", groups: ["en-us-lists", "webster"] },
-  fonts: { job: "Fonts, widths", groups: ["fonts"] },
-  bench: { job: "Bench, bench", groups: ["fonts"] },
+  fonts: { job: "Fonts, widths, and Bench, bench", groups: ["fonts"] },
 };
 
 /** This function reads the manifest of the repository. */

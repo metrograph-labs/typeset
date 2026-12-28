@@ -1,5 +1,5 @@
 /**
- * The command `pnpm pinned`. It lists each file of `pinned.json`: its place in the store, its SHA-256, its size and the gates that read it.
+ * The command `pnpm pinned`. It lists each file of `pinned.json`: its place in the store, its SHA-256, its size and the jobs that read it.
  *
  * With `--assets <file>`, it compares the manifest with the store. The file holds the output of
  * `gh release view pinned-files --json assets`. The command ends with 1 when an asset is absent or has another size or SHA-256.
@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { createPrinter } from "@mark1russell7/text/print";
 import { pinnedAsset } from "@mark1russell7/rigor-bench/pinned";
-import { gatesOf, pinnedManifest, type PinnedManifest } from "./pinned.ts";
+import { gatesOf, pinnedGates, pinnedManifest, type PinnedGate, type PinnedManifest } from "./pinned.ts";
 
 /** The fields of an asset that the comparison reads. */
 export interface StoreAsset {
@@ -19,7 +19,7 @@ export interface StoreAsset {
 }
 
 /** This function gives one row for each file of the manifest. */
-export function pinnedRows(manifest: PinnedManifest): { readonly file: string; readonly asset: string; readonly sha256: string; readonly bytes: number; readonly gates: readonly string[] }[] {
+export function pinnedRows(manifest: PinnedManifest): { readonly file: string; readonly asset: string; readonly sha256: string; readonly bytes: number; readonly gates: readonly PinnedGate[] }[] {
   return manifest.files.map((file) => ({ file: file.name, asset: pinnedAsset(file), sha256: file.sha256, bytes: file.bytes, gates: gatesOf(file) }));
 }
 
@@ -41,7 +41,7 @@ function main(): void {
   const printer = createPrinter({ out: process.stdout, err: process.stderr });
   const { values } = parseArgs({ options: { assets: { type: "string" } } });
   const manifest = pinnedManifest();
-  for (const row of pinnedRows(manifest)) printer.line(`${row.file}  ${row.bytes} bytes  ${row.gates.join(", ")}\n  ${row.asset}  sha256 ${row.sha256}`);
+  for (const row of pinnedRows(manifest)) printer.line(`${row.file}  ${row.bytes} bytes  ${row.gates.map((gate) => pinnedGates[gate].job).join("; ")}\n  ${row.asset}  sha256 ${row.sha256}`);
   if (values.assets === undefined) return;
   const { assets } = JSON.parse(readFileSync(values.assets, "utf8")) as { readonly assets: readonly StoreAsset[] };
   const faults = storeFaults(manifest, assets);

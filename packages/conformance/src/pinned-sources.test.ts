@@ -32,4 +32,17 @@ describe("the sources of the gates and pinned.json", () => {
     for (const file of hyphenFiles) expect(urlOf(file.name)).toBe(hyphenUrl(file));
     for (const file of references) expect(urlOf(file.name)).toBe(file.url);
   });
+
+  // The hosts of these three origins often refuse a program. The mirror gives the same bytes, and the SHA-256 holds it to them.
+  it("have a mirror of the origin for the three lists of en-us only", () => {
+    const lists: [string, string, string][] = [
+      ["mhyph.txt", moby.url, "https://mirror.csclub.uwaterloo.ca/gutenberg/"],
+      ["ushyphex.tex", tugboatExceptions.url, "https://mirrors.mit.edu/CTAN/"],
+      ["webster-1913.txt", webster1913.url, "https://mirror.csclub.uwaterloo.ca/gutenberg/"],
+    ];
+    for (const [name, origin, mirror] of lists) {
+      expect(urlOf(name)).not.toBe(origin);
+      expect(urlOf(name)?.startsWith(mirror)).toBe(true);
+    }
+  });
 });
