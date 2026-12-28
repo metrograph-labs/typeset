@@ -24,7 +24,12 @@ export const propertyFiles: Readonly<Record<"lineBreak" | "eastAsianWidth" | "bi
   bidiBrackets: { path: "BidiBrackets.txt", sha256: "dadbaf38a0d0246e5b805bf8725cb81b7c621f93d030595635f5ba2c2f179428" },
 };
 
-/** This function gives the URL of a file of the pinned version. */
+/** This function gives the name of a file in a folder and in `pinned.json`: the last part of its path. */
+export function nameOf(file: UnicodeFile): string {
+  return file.path.replace(/^.*\//u, "");
+}
+
+/** This function gives the URL of a file of the pinned version. The entry of the file in `pinned.json` has the same URL. */
 export function fileUrl(file: UnicodeFile): string {
   return `https://www.unicode.org/Public/${unicodeVersion}/ucd/${file.path}`;
 }

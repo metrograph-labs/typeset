@@ -5,6 +5,11 @@
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./pinned": "./src/pinned.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
@@ -18,6 +23,9 @@
     "vitest": "^5.0.3"
   },
   "dependencies": {
-    "@mark1russell7/rigor-generators": "^0.2.0"
+    "@mark1russell7/rigor-bench": "^0.5.1",
+    "@mark1russell7/rigor-generators": "^0.2.0",
+    "@mark1russell7/text": "^0.0.51",
+    "polite-crawler": "^0.7.14"
   }
 }

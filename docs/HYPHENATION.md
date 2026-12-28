@@ -261,9 +261,9 @@ Sometimes the list has the place, but a phonetic form has the sound `N`. Then tw
 
 The layer does not remove a conflict. The record lists each word with a conflict. The limit of conflicts of `gn-digraph` is 15. It is a ratchet: a rise needs a reason in its pull request.
 
-The gate counts the defects on the sample and on all of Lexique 3.83 at each run. It downloads `Lexique383.tsv` from <https://www.lexique.org/databases/Lexique383/Lexique383.tsv> and examines its SHA-256. The counts are in the field `reference` of the record.
+The gate counts the defects on the sample and on all of Lexique 3.83 at each run. It reads the pinned file `Lexique383.tsv`, which comes from <https://www.lexique.org/databases/Lexique383/Lexique383.tsv>, and examines its SHA-256. The counts are in the field `reference` of the record.
 
-When no host gives a pinned file, the gate and the training show "no read". `docs/UNICODE.md` tells the rule. With `--write`, the command fails.
+When the store of the pinned files gives no answer, the gate and the training show "no read". `docs/PINNED.md` tells the rule. With `--write`, the command fails.
 
 The exception layer corrects each defect of the pinned set. The file `data/hyphen/fr-layer.json` gives one entry for each lowercase word of Lexique with a defect. The entry gives the hyphens of the pinned set without the defects. It also gives the rules, the syllables and the phonetic forms of the word as evidence.
 

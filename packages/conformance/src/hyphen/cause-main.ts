@@ -5,15 +5,15 @@
  *
  * With `--write`, the command writes the record `data/hyphen/en-us-cause.json`.
  * Without it, the command exits with 1 when a new record differs from the committed record. A workflow in CI starts it.
- * When no host gives a list, the command ends with 0 and the warning "no read". With `--write`, it ends with 1.
+ * When the store gives no answer, the command ends with 0 and the warning "no read". With `--write`, it ends with 1.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { hyphenator } from "@mark1russell7/typeset/hyphen";
 import { hyphenate as shipped } from "@mark1russell7/typeset/hyphen/en-us";
-import { pinnedReader } from "../pinned.ts";
+import { openPinned } from "@typeset/corpus/pinned";
 import { hyphenFiles, tugboatExceptions, webster1913 } from "./sources.ts";
 import { compareSets, formHook, listedForms, patgenPatterns, sharedForms, texExceptionForms, websterEntries, wordCounts, type TrainParams } from "./train.ts";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -23,19 +23,18 @@ const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
 const { values } = parseArgs({ options: { folder: { type: "string" }, out: { type: "string" }, runs: { type: "string" }, write: { type: "boolean" } } });
 if (values.folder === undefined) throw new Error("give --folder");
-const folder = values.folder;
 const data = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "data", "hyphen");
 const paths = { params: join(data, "en-us-train-params.json"), patterns: join(data, "en-us-moby.pat"), record: join(data, "en-us-cause.json") };
 const params = JSON.parse(readFileSync(paths.params, "utf8")) as TrainParams;
 const runs = Number(values.runs ?? 10000);
 const { left, right } = params;
-mkdirSync(folder, { recursive: true });
 
 const moby = hyphenFiles.find((file) => file.language === "en-us")!.list;
-const read = pinnedReader(folder, { title: "Cause en-us", gate: values.write !== true, record: values.out === undefined ? undefined : join(values.out, "no-read.json") });
-const mobyText = (await read("mhyph.txt", moby)).toString("latin1");
-const tugText = (await read("ushyphex.tex", tugboatExceptions)).toString("utf8");
-const websterText = (await read("webster-1913.txt", webster1913)).toString("utf8");
+const pinned = await openPinned("hyphen-cause", values.folder, { title: "Cause en-us", noRead: values.write === true ? "fail" : "warn", record: values.out === undefined ? undefined : join(values.out, "no-read.json") });
+printer.line(pinned.line);
+const mobyText = pinned.read("mhyph.txt").toString("latin1");
+const tugText = pinned.read("ushyphex.tex").toString("utf8");
+const websterText = pinned.read("webster-1913.txt").toString("utf8");
 
 const mobyForms = listedForms(mobyText.split(/\r?\n/u).filter((line) => /^[a-z¥]+$/u.test(line)).map((line) => line.replaceAll("¥", "-"))).forms;
 const tugForms = texExceptionForms(tugText).forms;
