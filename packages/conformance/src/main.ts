@@ -36,10 +36,10 @@ const pinned = await openPinned("conformance", values.folder, { title: "Unicode 
 printer.line(pinned.line);
 
 /** This function gives the text of a file of the Unicode Character Database. */
-const textOf = (file: UnicodeFile): string => pinned.read(nameOf(file)).toString("utf8");
+const ucdText = (file: UnicodeFile): string => pinned.read(nameOf(file)).toString("utf8");
 
-const table = tableSource(makeTable(textOf(propertyFiles.lineBreak), textOf(propertyFiles.eastAsianWidth)), unicodeVersion);
-const bidiTable = bidiTableSource(makeBidiTable(textOf(propertyFiles.bidiClass), textOf(propertyFiles.bidiBrackets)), unicodeVersion);
+const table = tableSource(makeTable(ucdText(propertyFiles.lineBreak), ucdText(propertyFiles.eastAsianWidth)), unicodeVersion);
+const bidiTable = bidiTableSource(makeBidiTable(ucdText(propertyFiles.bidiClass), ucdText(propertyFiles.bidiBrackets)), unicodeVersion);
 if (values.write) {
   writeFileSync(tablePath, table);
   writeFileSync(bidiTablePath, bidiTable);
@@ -56,15 +56,15 @@ if (readFileSync(bidiTablePath, "utf8") !== bidiTable) problems.push("the commit
 const hyphens = hyphenGate(join(here, "..", "..", ".."), (file) => pinned.read(file.name).toString("utf8"), values.write === true);
 problems.push(...hyphens.problems);
 
-const wordTests = parseTests(textOf(testFiles.word));
+const wordTests = parseTests(ucdText(testFiles.word));
 const scores: Record<string, Score> = {
-  grapheme: scoreTests(parseTests(textOf(testFiles.grapheme)), (text) => offsetsOf(graphemes(text))),
+  grapheme: scoreTests(parseTests(ucdText(testFiles.grapheme)), (text) => offsetsOf(graphemes(text))),
   word: scoreTests(wordTests, wordBreaks),
-  line: scoreTests(parseTests(textOf(testFiles.line)), (text) => lineBreaks(text).map((place) => place.offset)),
+  line: scoreTests(parseTests(ucdText(testFiles.line)), (text) => lineBreaks(text).map((place) => place.offset)),
 };
 const blink = scoreTests(wordTests, (text) => offsetsOf(canvasWords(text)));
-const bidiFile = textOf(testFiles.bidi);
-const characterFile = textOf(testFiles.bidiCharacter);
+const bidiFile = ucdText(testFiles.bidi);
+const characterFile = ucdText(testFiles.bidiCharacter);
 const started = performance.now();
 const bidiScores: Record<string, BidiScore> = {};
 for (const [name, score] of Object.entries(scoreBidi((visit) => eachBidiTest(bidiFile, visit), resolveClassTest))) bidiScores[`bidi.${name}`] = score;
