@@ -162,7 +162,7 @@ export interface LanguageRules {
   readonly forms: string;
   /** This function tells if a rule can read the phonetic forms of the word. */
   readonly reads: (word: string) => boolean;
-  /** The full reference list, which the gate downloads at each run. */
+  /** The full reference list, a pinned file of the gate. */
   readonly list: ReferenceFile;
   readonly classes: readonly ReferenceClass[];
   /** The rules with no class: each one is a guard, with 0 defects as its target. */

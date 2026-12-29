@@ -19,7 +19,7 @@ The package `@typeset/bench` (`packages/bench`) times the cases. `pnpm bench` st
 
 - The file `cases/index.ts` has the list of the case modules. The bench starts each case of each module in its own arm.
 - A test fails when a module of the folder `cases` is not in the list. Thus each case gets a run.
-- The cases of `cases/measurer.ts` read the pinned fonts. The Bench job fetches them with the SHA-256 of each file into the folder `TYPESET_FONTS`.
+- The cases of `cases/measurer.ts` read the pinned fonts. The Bench job gets them from the store of `docs/PINNED.md` into the folder `TYPESET_FONTS`.
 - The harness examines the SHA-256 of each font file again before the first process. A changed file stops the bench.
 
 - The harness is `freshArms` of `@mark1russell7/rigor-bench`. Each round starts one fresh process for each arm.

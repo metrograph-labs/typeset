@@ -8,8 +8,10 @@ This package measures text and breaks it into lines. Each area has its own subpa
 | `@mark1russell7/typeset/fonts` | The font model: it reads a font file and gives the width of a text as a browser engine gives it. |
 | `@mark1russell7/typeset/hyphen` | `hyphenator`: the matcher of Liang, with no language data. |
 | `@mark1russell7/typeset/hyphen/en-us`, `/de`, `/fr` | The hyphen patterns of one language, for the hook `hyphenate`. |
+| `@mark1russell7/typeset/label` | `layoutText`: the lines, the widths and the box of a label, with a measurer and two caches. |
 | `@mark1russell7/typeset/measurer` | `fontAdvance`: the advance function of a layout engine, from the font files of the host. |
 | `@mark1russell7/typeset/text` | The `Text` rope: a text with its width, and edits that measure only the changed parts. |
+| `@mark1russell7/typeset/web-fonts` | The wait of a page for its web fonts, before it measures a text. |
 
 ## Line breaking
 
@@ -69,11 +71,26 @@ console.log(edited.toString(), edited.width);
 - The separator `s` is a space or a tab. The option `separators` changes the set.
 - The font model of `./fonts` obeys the law for its shaping `dom` and `canvas`, with the sum `exact`.
 
+## The layout of a label
+
+```ts
+import { canvasAdvance, createMeasurer, layoutText } from "@mark1russell7/typeset/label";
+
+const measurer = createMeasurer(canvasAdvance(context));
+const layout = layoutText("A label of a node", { font: "12px sans-serif", measurer, lineHeight: 16, wrapWidth: 160, maxLines: 2 });
+console.log(layout.lines, layout.width, layout.height, layout.truncated);
+```
+
+- `createMeasurer` keeps the width of each word, so labels that share words share their measures.
+- `createTextLayoutCache` keeps the last layouts. `createTextCharset` sizes a label from its characters with no measure.
+- The options select the breaker, the hyphens, the justified lines, the direction and the limits of lines and characters.
+- `docs/LABEL.md` in the repository gives each rule.
+
 ## The font model and the measurer
 
 ```ts
 import { readFileSync } from "node:fs";
-import { createMeasurer, layoutText } from "@mark1russell7/layout-contract/text";
+import { createMeasurer, layoutText } from "@mark1russell7/typeset/label";
 import { fontAdvance } from "@mark1russell7/typeset/measurer";
 
 const advance = fontAdvance({ faces: [{ family: "Noto Sans", data: readFileSync("NotoSans.ttf") }], engine: "freetype" });
@@ -86,5 +103,25 @@ const layout = layoutText("The quick brown fox", { font: "16px Noto Sans", measu
 - The width of a run is `measureWidth` of `./fonts`, with the script of the run and the rules of one engine of `engines`.
 - The engine rows are `freetype` (Chromium on Linux), `coretext` (macOS) and `directwrite` (Windows).
 - `readFont` reads TrueType, OpenType and WOFF2 files. A WOFF2 file needs a Brotli decompress function, for example `brotliDecompressSync` of `node:zlib`.
+
+## The web fonts of a page
+
+A text has a different width in the fallback font. Thus a page measures its text after its web fonts come.
+
+```ts
+import { onWebFonts, waitForWebFonts } from "@mark1russell7/typeset/web-fonts";
+
+const stop = onWebFonts(() => drawAgain());
+
+const wait = await waitForWebFonts(['700 40px "Overpass"'], { limitMs: 1200 });
+if (wait.state === "failed") record(wait.error);
+draw();
+```
+
+- `onWebFonts` calls the page for each load of new fonts, and it gives the function that stops the calls.
+- `waitForWebFonts` waits for the late style sheets, and then for the fonts. Its result is `loaded`, `late` or `failed`, and it does not throw.
+- A late style sheet has `media="print"` until it comes. Before that, `document.fonts.ready` resolves at once, and the page knows no web font.
+- The option `lateSheets` is the selector of these sheets. A print sheet that is in the page already gives no wait.
+- `measuresBeforeFonts(sources)` finds a page that measures its text with no wait, from the text of its files. It is a check for a test.
 
 The repository [metrograph-labs/typeset](https://github.com/metrograph-labs/typeset) has the report of the breakers in `docs/BREAKING.md`.

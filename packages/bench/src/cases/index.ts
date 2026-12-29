@@ -5,6 +5,7 @@ import { cases as bidi } from "./bidi.ts";
 import { cases as breaking } from "./breaking.ts";
 import { cases as corpus } from "./corpus.ts";
 import { cases as fonts } from "./fonts.ts";
+import { cases as label } from "./label.ts";
 import { cases as measurer, fontFixtures, fontFolder } from "./measurer.ts";
 import { cases as segmentation } from "./segmentation.ts";
 
@@ -12,7 +13,7 @@ import { cases as segmentation } from "./segmentation.ts";
  * The case modules of the bench, by file name. `pnpm bench` starts each case of each module. A test fails when a
  * file of this folder is not in this list, so each case gets a run.
  */
-export const modules: Readonly<Record<string, CaseModule>> = { "bidi.ts": bidi, "breaking.ts": breaking, "corpus.ts": corpus, "fonts.ts": fonts, "measurer.ts": measurer, "segmentation.ts": segmentation };
+export const modules: Readonly<Record<string, CaseModule>> = { "bidi.ts": bidi, "breaking.ts": breaking, "corpus.ts": corpus, "fonts.ts": fonts, "label.ts": label, "measurer.ts": measurer, "segmentation.ts": segmentation };
 
 const merged = mergeCaseModules(modules);
 

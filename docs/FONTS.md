@@ -1,6 +1,6 @@
 # Font tables
 
-The subpath `@mark1russell7/typeset/fonts` reads the widths of text from a font file. `@typeset/widths` compares those widths with canvas `measureText` in Chromium. The subpath `./measurer` gives those widths to the measurer of `@mark1russell7/layout-contract/text`.
+The subpath `@mark1russell7/typeset/fonts` reads the widths of text from a font file. `@typeset/widths` compares those widths with canvas `measureText` in Chromium. The subpath `./measurer` gives those widths to the measurer of `./label`.
 
 ## What the reader reads
 
@@ -123,7 +123,7 @@ The comparison has four arms. Each arm is one job of the workflow.
 | `macos-2` | `macos-latest` | 2 | `exact` |
 | `windows-1` | `windows-latest` | 1 | `exact` |
 
-1. `packages/widths/src/fetch.ts` downloads the 11 Noto fonts of the corpus and the extra font from `google/fonts` at a pinned commit. It checks the SHA-256 of each file.
+1. `packages/widths/src/fetch.ts` gets the 11 Noto fonts of the corpus, the extra font and the fonts of the sequence list from the store of the pinned files. It checks the SHA-256 of each file. `docs/PINNED.md` tells the rule.
 2. On the arm `linux-1`, `fontTools` makes a WOFF2 file of each font.
 3. `packages/widths/src/main.ts` measures each sample of the corpus (seed 1) with each font that covers its script, at each size from 10 px to 48 px. Each font uses the instance of the CSS weight 400.
 4. It also measures the Latin samples with the extra font, Source Sans 3, at the weights 400 and 700. The default weight of this font is 200, and the corpus does not use it.
@@ -643,7 +643,7 @@ A font stack is a list of corpus fonts in the order of a CSS `font-family` list.
 - The Fonts job puts each stack text into a DOM box with the CSS list of the stack. The sizes are 10, 16 and 48 px.
 - The box widths are 8 and 20 times the size. The line height is 1.25 times the size.
 - The lines of Chromium come from the client rectangle of each grapheme cluster.
-- The model is `layoutText` of `@mark1russell7/layout-contract`, with `fontAdvance` under the engine row of the arm.
+- The model is `layoutText` of `./label`, with `fontAdvance` under the engine row of the arm.
 - In an `uncovered` text, the model gets the canvas width of each missing run, after its cluster. Without it, the break has no defined answer.
 - A record with different lines has a cause. `opportunity`: Chromium breaks at a position that is not white space.
 - `width`: each line of Chromium ends at white space, so a width moves the break.

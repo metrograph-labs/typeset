@@ -1,5 +1,27 @@
 # Changes of `@mark1russell7/typeset`
 
+## 0.8.7
+
+### Patch Changes
+
+- 3fd2cc2: PATCH before 1.0.0: new exports. The entry `./label` lays out the text of a label: `layoutText`, `createMeasurer`, `canvasAdvance`, `createTextLayoutCache`, `createTextCharset` and their types. The code comes from the entry `/text` of `@mark1russell7/layout-contract` 0.14.0, with the same results.
+
+## 0.8.6
+
+### Patch Changes
+
+- Release the files that the current dependencies build. The shipped files differed from npm at the same version, and no code of the package changed (a dependency or tool update).
+
+## 0.8.5
+
+### Patch Changes
+
+- 475bef9: The new entry `./web-fonts` has the wait of a page for its web fonts.
+  
+  - `waitForWebFonts` waits for the style sheets that a page loads late, and then for each font. Its result is `loaded`, `late` or `failed`, with the error.
+  - `onWebFonts` calls the page for each load of new fonts, so the page measures its text again.
+  - `measuresBeforeFonts` finds a page that measures its text with no wait, from the text of its files.
+
 ## 0.8.4
 
 ### Patch Changes

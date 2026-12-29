@@ -1,6 +1,7 @@
 export { directionName, eachBidiTest, eachCharacterTest, resolveCharacterTest, resolveClassTest, resultOf, scoreBidi, type BidiFailure, type BidiResult, type BidiScore, type BidiScores, type BidiTest } from "./bidi.ts";
 export { classOf, offsetsOf, unlistedFailures, type Reasons } from "./check.ts";
 export { parseTests, scoreTests, type BreakTest, type Failure, type Score } from "./parse.ts";
+export { expectedLines, labelOrder, narrowLines, scoreLabelLines, scoreLabelOrder, type LabelOrder } from "./label.ts";
 export { gzipTolerance, hyphenGate, hyphenPaths, makeSet, recordDifferences, sampleHash, weighEntry, type EntryWeight, type HyphenRecord, type LanguageRecord } from "./hyphen/gate.ts";
 export { parsePatterns, setSource, type PatternData } from "./hyphen/patterns.ts";
 export { hyphenFiles, hyphenUrl, texHyphenCommit, type HyphenFile, type WordList } from "./hyphen/sources.ts";

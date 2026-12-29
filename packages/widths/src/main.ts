@@ -14,7 +14,7 @@ import { fingerprint, fontSizes, generateCorpus, type FontId } from "@typeset/co
 import { engines, isEngineName, measureWidth, readFont, shapingRisks, type Font } from "@mark1russell7/typeset/fonts";
 import { readTables } from "@mark1russell7/typeset/fonts/inspect";
 import { fontAdvance } from "@mark1russell7/typeset/measurer";
-import { createMeasurer, layoutText } from "@mark1russell7/layout-contract/text";
+import { createMeasurer, layoutText } from "@mark1russell7/typeset/label";
 import { chromium, type Page } from "playwright";
 import { advanceModelRow, diagnosticWeights, type AdvanceModelName, type AdvanceModelRow } from "./advances.ts";
 import { engineBoundCells } from "./engine-bounds.ts";

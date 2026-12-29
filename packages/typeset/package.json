@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/typeset",
-  "version": "0.8.4",
-  "description": "Text measurement and line breaking. The subpath ./fonts reads font tables and gives widths, ./measurer gives the advance function of a layout, ./breaking has the line breakers, ./hyphen has hyphen patterns for each language, ./segmentation has the break positions of Unicode, ./bidi has the bidirectional algorithm of Unicode, and ./text has a rope.",
+  "version": "0.8.7",
+  "description": "Text measurement and line breaking. The subpath ./fonts reads font tables and gives widths, ./measurer gives the advance function of a layout, ./label lays out the text of a label, ./breaking has the line breakers, ./hyphen has hyphen patterns for each language, ./segmentation has the break positions of Unicode, ./bidi has the bidirectional algorithm of Unicode, ./text has a rope, and ./web-fonts has the wait of a page for its web fonts.",
   "keywords": [
     "typeset",
     "line-breaking",
@@ -35,10 +35,12 @@
     "./hyphen/de": "./src/hyphen/de.ts",
     "./hyphen/fr": "./src/hyphen/fr.ts",
     "./hyphen/es": "./src/hyphen/es.ts",
+    "./label": "./src/label.ts",
     "./measurer": "./src/measurer.ts",
     "./bidi": "./src/bidi.ts",
     "./segmentation": "./src/segmentation.ts",
     "./text": "./src/text.ts",
+    "./web-fonts": "./src/web-fonts.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -91,6 +93,10 @@
         "types": "./build/hyphen/es.d.ts",
         "default": "./build/hyphen/es.js"
       },
+      "./label": {
+        "types": "./build/label.d.ts",
+        "default": "./build/label.js"
+      },
       "./measurer": {
         "types": "./build/measurer.d.ts",
         "default": "./build/measurer.js"
@@ -107,6 +113,10 @@
         "types": "./build/text.d.ts",
         "default": "./build/text.js"
       },
+      "./web-fonts": {
+        "types": "./build/web-fonts.d.ts",
+        "default": "./build/web-fonts.js"
+      },
       "./package.json": "./package.json"
     }
   },
@@ -121,9 +131,9 @@
     "@mark1russell7/rigor-generators": "^0.2.0"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^6.0.0",
-    "@mark1russell7/layout-contract": "^0.12.0",
-    "@mark1russell7/text": "^0.0.49",
+    "@mark1russell7/cue": "^8.0.0",
+    "@mark1russell7/rigor-statistics": "^0.2.2",
+    "@mark1russell7/text": "^0.0.52",
     "@types/node": "^26.6.5",
     "@typeset/corpus": "workspace:*",
     "@vitest/coverage-v8": "^5.0.3",
