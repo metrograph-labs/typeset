@@ -317,8 +317,8 @@ importers:
         specifier: ^0.0.52
         version: 0.0.52
       polite-crawler:
-        specifier: ^0.7.14
-        version: 0.7.14(@opentelemetry/api@1.10.0)(playwright-core@1.66.1)
+        specifier: ^0.8.0
+        version: 0.8.8(@mark1russell7/otel-ts@0.16.9)(playwright-core@1.66.1)
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^8.0.0
@@ -813,6 +813,10 @@ packages:
     resolution: {integrity: sha512-i43ZLUa2jfIqz3FHm89S226usUWvgQ2dw7Vf58oGifLDNOWdOZAJ7H6ULKeYPpZItKJQkLn97RKxfC53QTZw9w==}
     engines: {node: '>=22'}
 
+  '@mark1russell7/files@0.0.3':
+    resolution: {integrity: sha512-FiiKK/sAbp39ypGv+2XzYRc+s911pdCtu97UQ4LiKmQKHjqPiyocGO48r2YObucxUkQhnm9mCdkiQxW6rFjiAg==}
+    engines: {node: '>=22'}
+
   '@mark1russell7/integer@0.1.4':
     resolution: {integrity: sha512-Z/trlH7R+OTOzufQJTlStXAu8zIHOouHIpEak1YVzERCdcLv5MjwQ6KIP+5AiUXYEMShstTGqsOBb7URNVHDIQ==}
     engines: {node: '>=22'}
@@ -913,6 +917,15 @@ packages:
       zod:
         optional: true
 
+  '@mark1russell7/quantity@0.5.4':
+    resolution: {integrity: sha512-EPjGAKNre1SWiXnvK+V41FIK30r4wi9jogJUZVRLcwpG2chMHKmw3B2UvIYf8yjIqagr3xOHfcopdwsOZ06rKA==}
+    engines: {node: '>=22.19'}
+    peerDependencies:
+      zod: ^4.1.0
+    peerDependenciesMeta:
+      zod:
+        optional: true
+
   '@mark1russell7/quantity@0.6.2':
     resolution: {integrity: sha512-9haQFEfFst68abZIsJulIuTbknJp0hnfLNkPJGQaK2JbaqrSU4UxQySXTZnOjREjvlT/dnHgjE6niaLORz3S6g==}
     engines: {node: '>=22.19'}
@@ -948,12 +961,14 @@ packages:
     resolution: {integrity: sha512-r4GUeWjrgCrLCpJatzMXXdRjYutxbXUn0FeW6zWQIVcNvjLNxZzqFImnIor7IjyHCN/GFUdb5U1q0/CxTc4qRA==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/service@0.8.20':
-    resolution: {integrity: sha512-8yo1hu4MMXCdzRk43tSvB1xqb9MBgOqAmKisspOGszqsRCZVjdmSbZ1Hgli6RtE5jrF7I7eaGEQLHADnhxxHGQ==}
+  '@mark1russell7/service@0.13.9':
+    resolution: {integrity: sha512-FIVvtZvG4v7F79Bz7uPnTN+yqDRQM3JoeflqOePoROQ+d2vflHKwszlER1whzcHNKLDO8rgM9qJkNr0SUyttIA==}
     engines: {node: '>=22.19'}
     peerDependencies:
       '@grpc/grpc-js': ^1.14.6
+      '@mark1russell7/otel-ts': ^0.11.1 || ^0.12.0 || ^0.13.0 || ^0.14.0 || ^0.15.0 || ^0.16.0
       '@opentelemetry/api': ^1.9.0
+      '@opentelemetry/instrumentation-runtime-node': ^0.38.0
       amqplib: ^2.2.0
       ioredis: ^6.0.0
       mongodb: ^7.7.0
@@ -963,7 +978,11 @@ packages:
     peerDependenciesMeta:
       '@grpc/grpc-js':
         optional: true
+      '@mark1russell7/otel-ts':
+        optional: true
       '@opentelemetry/api':
+        optional: true
+      '@opentelemetry/instrumentation-runtime-node':
         optional: true
       amqplib:
         optional: true
@@ -1008,6 +1027,10 @@ packages:
     resolution: {integrity: sha512-cSf+RSABIdAjkYF5kJE9CqxiimDC17qQKgmawJaC1RIRn00gUWKepUPLUCz3L80qzAMtyW/TW9zzHZNMxYRKmw==}
     engines: {node: '>=22.12'}
     hasBin: true
+
+  '@mark1russell7/text@0.0.28':
+    resolution: {integrity: sha512-U8yHa7xHpvb//aLjTyowHF4hksms/VKGyDKsyj+2sQcmFZWEUfluUilbhVsj7TxruMb/yv8tp65TtU8ZFAWgbw==}
+    engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.30':
     resolution: {integrity: sha512-QGryxFTutzBexpnOS/rZFs0fDpTH3XB+Vv+DbN6p87ftvnfNU4NZ/SPY0FXKUYRnoXtvq1mxgYiaCZ7faQaJgA==}
@@ -1848,8 +1871,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  polite-crawler@0.7.14:
-    resolution: {integrity: sha512-OI00DyKt/p1MAE3FCvW7xvB1hmqSLI3U03NHRKlYWKCnqSkgZxBi23ZFiNHnCsUAmY56sag4J7wXTrL75Tv9Kw==}
+  polite-crawler@0.8.8:
+    resolution: {integrity: sha512-jCHhmegYkZHd27Pd5xsNWFGbo6mO9Up9v/Xn3lKphI6umxsdyYVoYb608T4ssh9powLhz1nnLSylclAACoQGOA==}
     engines: {node: '>=22.19'}
     hasBin: true
     peerDependencies:
@@ -2053,13 +2076,15 @@ packages:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
 
-  unpdf@1.9.1:
-    resolution: {integrity: sha512-nO1npM2kNyd4hj1fKzUVU6bvnWjDSxI97eycM/DgzI83dYyW+pNRI9NeMQVEfef8fI3Q06i9lkMeE1HxrQqKoA==}
-    engines: {node: '>=22'}
+  unpdf@2.2.3:
+    resolution: {integrity: sha512-fDdQW4Wh+fYow4W0/Cid+Hh4ql1hw3RxhpwXCVHrDzwOpcptqww5QejjssClz7l/srO1S8ObdYswXQbtg+bjbg==}
     peerDependencies:
       '@napi-rs/canvas': ^0.1.69 || ^1.0.0
+      pdfjs-dist: '*'
     peerDependenciesMeta:
       '@napi-rs/canvas':
+        optional: true
+      pdfjs-dist:
         optional: true
 
   verkit@0.5.0:
@@ -2549,6 +2574,8 @@ snapshots:
 
   '@mark1russell7/files@0.0.13': {}
 
+  '@mark1russell7/files@0.0.3': {}
+
   '@mark1russell7/integer@0.1.4': {}
 
   '@mark1russell7/layout-contract@0.12.1':
@@ -2598,6 +2625,10 @@ snapshots:
     dependencies:
       '@mark1russell7/rational': 0.1.8
 
+  '@mark1russell7/quantity@0.5.4':
+    dependencies:
+      '@mark1russell7/rational': 0.1.8
+
   '@mark1russell7/quantity@0.6.2':
     dependencies:
       '@mark1russell7/rational': 0.1.8
@@ -2624,15 +2655,17 @@ snapshots:
       '@mark1russell7/optional': 1.10.1
       '@mark1russell7/rigor-generators': 0.2.13
 
-  '@mark1russell7/service@0.8.20(@opentelemetry/api@1.10.0)':
+  '@mark1russell7/service@0.13.9(@mark1russell7/otel-ts@0.16.9)(@opentelemetry/api@1.10.0)':
     dependencies:
-      '@mark1russell7/algebra': 0.8.10
+      '@mark1russell7/algebra': 0.9.24
       '@mark1russell7/collections': 0.11.6
-      '@mark1russell7/quantity': 0.4.8
+      '@mark1russell7/files': 0.0.3
+      '@mark1russell7/quantity': 0.5.4
       '@mark1russell7/rational': 0.1.8
       '@mark1russell7/rigor-generators': 0.1.19
       '@mark1russell7/text': 0.0.6
     optionalDependencies:
+      '@mark1russell7/otel-ts': 0.16.9
       '@opentelemetry/api': 1.10.0
 
   '@mark1russell7/site-pages@0.9.9':
@@ -2659,6 +2692,8 @@ snapshots:
     dependencies:
       '@clack/prompts': 1.9.1
       '@mark1russell7/text': 0.0.40
+
+  '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/text@0.0.30': {}
 
@@ -3295,24 +3330,28 @@ snapshots:
     dependencies:
       playwright-core: 1.66.1
 
-  polite-crawler@0.7.14(@opentelemetry/api@1.10.0)(playwright-core@1.66.1):
+  polite-crawler@0.8.8(@mark1russell7/otel-ts@0.16.9)(playwright-core@1.66.1):
     dependencies:
-      '@mark1russell7/service': 0.8.20(@opentelemetry/api@1.10.0)
+      '@mark1russell7/service': 0.13.9(@mark1russell7/otel-ts@0.16.9)(@opentelemetry/api@1.10.0)
       '@mark1russell7/sqlite': 0.3.12
+      '@mark1russell7/text': 0.0.28
       '@mozilla/readability': 0.6.0
+      '@opentelemetry/api': 1.10.0
       linkedom: 0.18.15
       undici: 8.14.1
-      unpdf: 1.9.1
+      unpdf: 2.2.3
     optionalDependencies:
       playwright-core: 1.66.1
     transitivePeerDependencies:
       - '@grpc/grpc-js'
+      - '@mark1russell7/otel-ts'
       - '@napi-rs/canvas'
-      - '@opentelemetry/api'
+      - '@opentelemetry/instrumentation-runtime-node'
       - amqplib
       - canvas
       - ioredis
       - mongodb
+      - pdfjs-dist
       - pg
       - ws
       - zod
@@ -3511,7 +3550,7 @@ snapshots:
 
   undici@8.14.1: {}
 
-  unpdf@1.9.1: {}
+  unpdf@2.2.3: {}
 
   verkit@0.5.0: {}
 

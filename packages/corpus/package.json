@@ -26,6 +26,6 @@
     "@mark1russell7/rigor-bench": "^0.5.1",
     "@mark1russell7/rigor-generators": "^0.2.0",
     "@mark1russell7/text": "^0.0.52",
-    "polite-crawler": "^0.7.14"
+    "polite-crawler": "^0.8.0"
   }
 }
