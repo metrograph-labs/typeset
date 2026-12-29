@@ -1,6 +1,6 @@
 # Font tables
 
-The subpath `@mark1russell7/typeset/fonts` reads the widths of text from a font file. `@typeset/widths` compares those widths with canvas `measureText` in Chromium. The subpath `./measurer` gives those widths to the measurer of `@mark1russell7/layout-contract/text`.
+The subpath `@mark1russell7/typeset/fonts` reads the widths of text from a font file. `@typeset/widths` compares those widths with canvas `measureText` in Chromium. The subpath `./measurer` gives those widths to the measurer of `./label`.
 
 ## What the reader reads
 
@@ -643,7 +643,7 @@ A font stack is a list of corpus fonts in the order of a CSS `font-family` list.
 - The Fonts job puts each stack text into a DOM box with the CSS list of the stack. The sizes are 10, 16 and 48 px.
 - The box widths are 8 and 20 times the size. The line height is 1.25 times the size.
 - The lines of Chromium come from the client rectangle of each grapheme cluster.
-- The model is `layoutText` of `@mark1russell7/layout-contract`, with `fontAdvance` under the engine row of the arm.
+- The model is `layoutText` of `./label`, with `fontAdvance` under the engine row of the arm.
 - In an `uncovered` text, the model gets the canvas width of each missing run, after its cluster. Without it, the break has no defined answer.
 - A record with different lines has a cause. `opportunity`: Chromium breaks at a position that is not white space.
 - `width`: each line of Chromium ends at white space, so a width moves the break.

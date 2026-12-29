@@ -5,6 +5,9 @@ import { defineCase, type BenchCase, type CaseModule } from "../case.ts";
 /** This function gives 1000 short labels of the corpus: the samples 0 to 999 of the class `word`. */
 const labels = (): string[] => Array.from({ length: 1000 }, (_, index) => generateSample(1, "latin", "word", index).text);
 
+/** The count of the labels of `label.first`. It is more than the 4096 texts whose words the layout keeps, so each run splits each label again. */
+const newLabels = 5000;
+
 /** This function gives a measurer with 8 px for each code point. The advance costs almost nothing, so a case times the layout. */
 const measurerOf = (): TextMeasurer => createMeasurer((text) => 8 * [...text].length);
 
@@ -27,15 +30,18 @@ function paragraphCase(breaker: "greedy" | "total-fit" | "balanced"): BenchCase 
 
 /** The cases of the layout of `@mark1russell7/typeset/label`. */
 export const cases: CaseModule = {
-  /** The first layout of 1000 labels: the measurer of each run has no entry. */
+  /** The first layout of 5000 different labels: the words, the segments and the widths of each label are new in each run. */
   "label.first": defineCase({
-    setup: () => ({ labels: labels() }),
+    setup: () => {
+      const words = labels();
+      return { labels: Array.from({ length: newLabels }, (_, index) => `${words[index % words.length]!} ${index}`) };
+    },
     run: (state) => {
       const options = optionsOf(measurerOf());
       return heightOf(state.labels, (text) => layoutText(text, options));
     },
   }),
-  /** The next layout of the same labels: the measurer has each width. */
+  /** The next layout of 1000 labels: the layout has the words of each label, and the measurer has each width. */
   "label.warm": defineCase({
     setup: () => ({ labels: labels(), options: optionsOf(measurerOf()) }),
     run: (state) => heightOf(state.labels, (text) => layoutText(text, state.options)),

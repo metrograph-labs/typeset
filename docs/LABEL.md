@@ -9,7 +9,7 @@ const measurer = createMeasurer(canvasAdvance(context));
 const layout = layoutText("A label of a node", { font: "12px sans-serif", measurer, lineHeight: 16, wrapWidth: 160, maxLines: 2 });
 ```
 
-The code comes from the subpath `/text` of `@mark1russell7/layout-contract`, with the same results.
+The code comes from the subpath `/text` of `@mark1russell7/layout-contract` 0.14.0, with the same results.
 
 ## The parts
 

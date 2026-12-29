@@ -90,7 +90,7 @@ for (const name of Object.keys(classes)) if (reasons.canvasWords[name] === undef
 
 const rate = (score: Pick<Score, "passed" | "tests">): string => `${((100 * score.passed) / score.tests).toFixed(3)} %`;
 /** This function gives the record of the bidi form of scores, with the reason of each failure. */
-const recordOf = (list: Readonly<Record<string, BidiScore>>): object =>
+const scoreRecord = (list: Readonly<Record<string, BidiScore>>): object =>
   Object.fromEntries(Object.entries(list).map(([name, score]) => [name, { tests: score.tests, passed: score.passed, failures: score.failures.slice(0, keptFailures).map((failure) => ({ ...failure, reason: reasons.failures[`${name}:${failure.line}`] })) }]));
 const record = {
   schema: "typeset-conformance/1",
@@ -102,9 +102,9 @@ const record = {
   canvasWords: { tests: blink.tests, passed: blink.passed, classes: Object.fromEntries(Object.entries(classes).map(([name, count]) => [name, { count, reason: reasons.canvasWords[name] }])) },
   bidi: {
     seconds: bidiSeconds,
-    scores: recordOf(bidiScores),
+    scores: scoreRecord(bidiScores),
   },
-  label: recordOf(labelScores),
+  label: scoreRecord(labelScores),
   hyphen: hyphens.record,
   hyphenMisses: hyphens.misses,
 };

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createMeasurer, layoutText, TEXT_UNITS } from "@mark1russell7/layout-contract/text";
+import { createMeasurer, layoutText, TEXT_UNITS } from "@mark1russell7/typeset/label";
 import { engines, measureWidth, readFont, type EngineName } from "@mark1russell7/typeset/fonts";
 import { fontAdvance } from "@mark1russell7/typeset/measurer";
 import { lineBreaks } from "@mark1russell7/typeset/segmentation";
@@ -76,7 +76,7 @@ describe.skipIf(folder === undefined)("fontAdvance with the real fonts", () => {
 /** The width limit of a stack cell, in px: 1.28 in 1/64 px, as the prediction of T11 gives it. */
 const stackLimit = 1.28 / 64;
 
-/** A run of the white space that the layout of layout-contract collapses, as in CSS. A no-break space stays in its word. */
+/** A run of the white space that the layout of `./label` collapses, as in CSS. A no-break space stays in its word. */
 const whiteRun = /[ \t\n\v\f\r\u0085\u2028\u2029]+/gu;
 
 /** This function gives the text with no white space of `whiteRun`. */
@@ -94,7 +94,7 @@ function gapsOf(text: string): number {
 
 /**
  * This function gives the break places of UAX #14 in a text, as the count of the UTF-16 units before each place that are not
- * white space. The layout splits a text into words at these places: `lineBreaks` with no option, as layout-contract calls it.
+ * white space. The layout splits a text into words at these places: `lineBreaks` with no option, as `./label` calls it.
  */
 function breakPlaces(text: string): Set<number> {
   return new Set(lineBreaks(text).map((place) => solid(text.slice(0, place.offset)).length));
@@ -150,7 +150,7 @@ describe.skipIf(folder === undefined)("fontAdvance with a font stack, as Blink f
   }
 
   for (const stack of fontStacks) {
-    it.skipIf(!stack.fonts.every(present))(`lays out the texts of a stack through the measurer of layout-contract: ${stack.id}`, { timeout: 300_000 }, () => {
+    it.skipIf(!stack.fonts.every(present))(`lays out the texts of a stack through the measurer of the label layout: ${stack.id}`, { timeout: 300_000 }, () => {
       const list = stack.fonts.map((id) => readFont(bytesOf(id), { instance: cssInstance() }));
       const covered = [...mixedTexts(stack, 1, list), ...markTexts(stack, list)];
       expect(covered.every(({ text }) => missingInStack(list, text) === 0), stack.id).toBe(true);
