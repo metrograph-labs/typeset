@@ -1,6 +1,6 @@
 /**
- * The advance function of the font model: the width of a text in a CSS font, as the measurer of
- * `@mark1russell7/layout-contract/text` asks for it. The host gives the font files as faces. The function finds the face
+ * The advance function of the font model: the width of a text in a CSS font. The measurer of
+ * the subpath `./label` asks for it. The host gives the font files as faces. The function finds the face
  * of each run of the text with the matching rules of CSS. It finds the script of the run, and measures the run with the
  * rules of one text engine.
  */
@@ -10,7 +10,7 @@ import { shapingRisks } from "../fonts/risks.ts";
 import type { Decompress } from "../fonts/sfnt.ts";
 import { canvasWords } from "../fonts/words.ts";
 
-/** This function gives the width of a text in a CSS font, as `AdvanceFn` of layout-contract does. */
+/** The advance function of a host: the width of a text in a CSS font, in px. `canvasAdvance` and `fontAdvance` give one. */
 export type AdvanceFn = (text: string, font: string) => number;
 
 /** One font file of the host, with the family, the weight and the style that CSS matches. */
@@ -37,7 +37,7 @@ export interface FontAdvanceOptions {
   /** The text engine: a row name of `engines`, or the rules of a row. The default is `freetype`, as Chromium on Linux. */
   readonly engine?: EngineName | EngineRules;
   /**
-   * The shaping of `measureWidth`. The default is `canvas`, as `canvasAdvance` of layout-contract measures each segment
+   * The shaping of `measureWidth`. The default is `canvas`, as `canvasAdvance` of `./label` measures each segment
    * with `measureText`. Use `dom` for the widths of a text in a page.
    */
   readonly shaping?: "dom" | "canvas";

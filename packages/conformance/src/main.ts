@@ -17,6 +17,7 @@ import { openPinned } from "@typeset/corpus/pinned";
 import { eachBidiTest, eachCharacterTest, resolveCharacterTest, resolveClassTest, scoreBidi, type BidiScore } from "./bidi.ts";
 import { classOf, offsetsOf, unlistedFailures, type Reasons } from "./check.ts";
 import { hyphenGate } from "./hyphen/gate.ts";
+import { scoreLabelLines, scoreLabelOrder } from "./label.ts";
 import { parseTests, scoreTests, type Score } from "./parse.ts";
 import { nameOf, propertyFiles, testFiles, unicodeVersion, type UnicodeFile } from "./sources.ts";
 import { bidiTableSource, makeBidiTable, makeTable, tableSource } from "./tables.ts";
@@ -57,10 +58,11 @@ const hyphens = hyphenGate(join(here, "..", "..", ".."), (file) => pinned.read(f
 problems.push(...hyphens.problems);
 
 const wordTests = parseTests(ucdText(testFiles.word));
+const lineTests = parseTests(ucdText(testFiles.line));
 const scores: Record<string, Score> = {
   grapheme: scoreTests(parseTests(ucdText(testFiles.grapheme)), (text) => offsetsOf(graphemes(text))),
   word: scoreTests(wordTests, wordBreaks),
-  line: scoreTests(parseTests(ucdText(testFiles.line)), (text) => lineBreaks(text).map((place) => place.offset)),
+  line: scoreTests(lineTests, (text) => lineBreaks(text).map((place) => place.offset)),
 };
 const blink = scoreTests(wordTests, (text) => offsetsOf(canvasWords(text)));
 const bidiFile = ucdText(testFiles.bidi);
@@ -70,13 +72,16 @@ const bidiScores: Record<string, BidiScore> = {};
 for (const [name, score] of Object.entries(scoreBidi((visit) => eachBidiTest(bidiFile, visit), resolveClassTest))) bidiScores[`bidi.${name}`] = score;
 for (const [name, score] of Object.entries(scoreBidi((visit) => eachCharacterTest(characterFile, visit), resolveCharacterTest))) bidiScores[`bidiCharacter.${name}`] = score;
 const bidiSeconds = (performance.now() - started) / 1000;
+/** The scores of the layout of `./label`. The visual order has a test for each line that keeps its white space. */
+const labelScores: Record<string, BidiScore> = { "label.lines": scoreLabelLines(lineTests), "label.order": scoreLabelOrder(characterFile) };
+if (labelScores["label.order"]!.tests === 0) problems.push("no line of BidiCharacterTest.txt keeps its white space in a layout");
 
 /** The most tests that the log names, and the most failures of one bidi score that the record keeps. The counts include all failures. */
 const shownProblems = 20;
 const keptFailures = 1000;
 
 const reasons = JSON.parse(readFileSync(join(here, "..", "data", "reasons.json"), "utf8")) as Reasons;
-const unlisted = unlistedFailures({ ...scores, ...bidiScores }, reasons);
+const unlisted = unlistedFailures({ ...scores, ...bidiScores, ...labelScores }, reasons);
 for (const name of unlisted.slice(0, shownProblems)) problems.push(`${name} has no reason in data/reasons.json`);
 if (unlisted.length > shownProblems) problems.push(`${unlisted.length - shownProblems} more failed tests have no reason in data/reasons.json`);
 const classes: Record<string, number> = {};
@@ -84,6 +89,9 @@ for (const failure of blink.failures) classes[classOf(failure)] = (classes[class
 for (const name of Object.keys(classes)) if (reasons.canvasWords[name] === undefined) problems.push(`the class ${name} of canvasWords has no reason in data/reasons.json`);
 
 const rate = (score: Pick<Score, "passed" | "tests">): string => `${((100 * score.passed) / score.tests).toFixed(3)} %`;
+/** This function gives the record of the bidi form of scores, with the reason of each failure. */
+const recordOf = (list: Readonly<Record<string, BidiScore>>): object =>
+  Object.fromEntries(Object.entries(list).map(([name, score]) => [name, { tests: score.tests, passed: score.passed, failures: score.failures.slice(0, keptFailures).map((failure) => ({ ...failure, reason: reasons.failures[`${name}:${failure.line}`] })) }]));
 const record = {
   schema: "typeset-conformance/1",
   runId: process.env["GITHUB_RUN_ID"] ?? null,
@@ -94,8 +102,9 @@ const record = {
   canvasWords: { tests: blink.tests, passed: blink.passed, classes: Object.fromEntries(Object.entries(classes).map(([name, count]) => [name, { count, reason: reasons.canvasWords[name] }])) },
   bidi: {
     seconds: bidiSeconds,
-    scores: Object.fromEntries(Object.entries(bidiScores).map(([name, score]) => [name, { tests: score.tests, passed: score.passed, failures: score.failures.slice(0, keptFailures).map((failure) => ({ ...failure, reason: reasons.failures[`${name}:${failure.line}`] })) }])),
+    scores: recordOf(bidiScores),
   },
+  label: recordOf(labelScores),
   hyphen: hyphens.record,
   hyphenMisses: hyphens.misses,
 };
@@ -114,6 +123,8 @@ const lines = [
     const [file, direction, measure] = name.split(".");
     return `| \`resolveLevels\`, ${direction}, ${measure} | \`${file === "bidi" ? "BidiTest" : "BidiCharacterTest"}\` | ${score.passed} of ${score.tests} | ${rate(score)} |`;
   }),
+  `| \`layoutText\`, lines | \`LineBreakTest\` | ${labelScores["label.lines"]!.passed} of ${labelScores["label.lines"]!.tests} | ${rate(labelScores["label.lines"]!)} |`,
+  `| \`layoutText\`, visual order | \`BidiCharacterTest\`, the lines that keep their white space | ${labelScores["label.order"]!.passed} of ${labelScores["label.order"]!.tests} | ${rate(labelScores["label.order"]!)} |`,
   "",
   "| Language | Confirmed | Found | Gzip bytes |",
   "|---|---|---|---|",

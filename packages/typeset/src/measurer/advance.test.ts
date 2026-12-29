@@ -1,4 +1,4 @@
-import { createMeasurer, layoutText, TEXT_UNITS } from "@mark1russell7/layout-contract/text";
+import { createMeasurer, layoutText, TEXT_UNITS } from "../label.ts";
 import { describe, expect, it } from "vitest";
 import { buildTtf, characters } from "../../test/fonts.ts";
 import { engines, measureWidth, readFont, type EngineName, type Font } from "../fonts.ts";
@@ -186,7 +186,7 @@ describe("fontAdvance", () => {
     expect(advance("AoT", "13px Other, Latin")).toBe(other("AoT"));
   });
 
-  it("gives the advance function of the measurer of layout-contract", () => {
+  it("gives the advance function of the measurer of a label", () => {
     const measurer = createMeasurer(fontAdvance({ faces: [{ family: "Test", data: fixed }] }));
     const text = "AVoT To AV oo TA VoT AVo T";
     const layout = layoutText(text, { font: "16px Test", measurer, lineHeight: 20, wrapWidth: 60 });

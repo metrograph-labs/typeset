@@ -1,0 +1,162 @@
+// The visual order of the lines of `layoutText`, by UAX #9.
+import { bidiClass, resolveText, visualIndexes, visualOrder } from "../bidi.ts";
+import * as fc from "fast-check";
+import { describe, expect, it } from "vitest";
+import { canReorder } from "./order.ts";
+import { createMeasurer, createTextLayoutCache, layoutText, type TextDirection, type TextLayout, type TextLayoutOptions } from "../label.ts";
+
+/** Each code unit has a width of 10 px. */
+const measurer = createMeasurer((text) => text.length * 10);
+const lay = (text: string, extra: Partial<TextLayoutOptions> = {}): TextLayout => layoutText(text, { font: "10px f", measurer, lineHeight: 12, ...extra });
+
+/** This function gives each line as the eye sees it from left to right. */
+const seen = (l: TextLayout): string[] => l.lines.map((line, i) => {
+  const points = Array.from(line);
+  return l.bidi === undefined ? line : l.bidi.lines[i]!.order.map((k) => points[k]!).join("");
+});
+
+const SHALOM = "\u05e9\u05dc\u05d5\u05dd";
+const OLAM = "\u05e2\u05d5\u05dc\u05dd";
+const turned = (s: string): string => Array.from(s).toReversed().join("");
+
+describe("the visual order of a line", () => {
+  it("is not there for a text that keeps its logical order", () => {
+    expect(lay("The width (of 12 px) is 3.5.").bidi).toBeUndefined();
+    expect(lay("漢字 and é \u{1f44d}").bidi).toBeUndefined();
+    expect("bidi" in lay("abc def", { wrapWidth: 30 })).toBe(false);
+  });
+
+  it("turns a right-to-left word in a left-to-right text, and keeps the lines in logical order", () => {
+    const l = lay(`say ${SHALOM} 12 now`);
+    expect(l.lines).toEqual([`say ${SHALOM} 12 now`]);
+    expect(l.bidi!.direction).toBe("ltr");
+    // The number comes after the word in the logical order, so it is at the left of the word.
+    expect(seen(l)).toEqual([`say 12 ${turned(SHALOM)} now`]);
+  });
+
+  it("takes the direction from the first strong character, or from the option", () => {
+    expect(lay(`${SHALOM} abc.`).bidi!.direction).toBe("rtl");
+    expect(seen(lay(`${SHALOM} abc.`))).toEqual([`.abc ${turned(SHALOM)}`]);
+    expect(lay(`${SHALOM} abc.`, { direction: "ltr" }).bidi!.direction).toBe("ltr");
+    expect(seen(lay(`${SHALOM} abc.`, { direction: "ltr" }))).toEqual([`${turned(SHALOM)} abc.`]);
+    expect(seen(lay("abc.", { direction: "rtl" }))).toEqual([".abc"]);
+    expect(() => lay("abc", { direction: "down" as TextDirection })).toThrow(RangeError);
+  });
+
+  it("uses the levels of the whole text for each line, and applies the order to each line", () => {
+    const l = lay(`abc ${SHALOM} ${OLAM} def`, { wrapWidth: 80 });
+    expect(l.lines).toEqual([`abc ${SHALOM}`, `${OLAM} def`]);
+    expect(seen(l)).toEqual([`abc ${turned(SHALOM)}`, `${turned(OLAM)} def`]);
+    // The second line alone starts with a right-to-left letter. Its direction stays the direction of the text.
+    expect(lay(`${OLAM} def`).bidi!.direction).toBe("rtl");
+    expect(l.bidi!.direction).toBe("ltr");
+  });
+
+  it("puts white space that stays at the end of a line at the level of the text (L1)", () => {
+    // The ideographic space does not collapse, so it stays at the end of the first line.
+    const l = lay(`${SHALOM}\u3000 ${OLAM}`, { wrapWidth: 50, direction: "ltr" });
+    expect(l.lines).toEqual([`${SHALOM}\u3000`, OLAM]);
+    expect(l.bidi!.lines[0]!.levels).toEqual([1, 1, 1, 1, 0]);
+  });
+
+  it("puts a hyphen at the end of its word, and an ellipsis at the end of the line", () => {
+    const hyphenate = (w: string): number[] => (w === "example" ? [4] : []);
+    const cut = lay(`${SHALOM} example`, { wrapWidth: 100, hyphenate });
+    expect(cut.lines).toEqual([`${SHALOM} exam-`, "ple"]);
+    expect(seen(cut)).toEqual([`exam- ${turned(SHALOM)}`, "ple"]);
+    const short = lay(`${SHALOM} ${OLAM} ${SHALOM}`, { wrapWidth: 60, maxLines: 1 });
+    expect(short.lines).toEqual([`${SHALOM}…`]);
+    expect(seen(short)).toEqual([`…${turned(SHALOM)}`]);
+    const letters = lay(`${SHALOM} ${OLAM} ${SHALOM}`, { wrapWidth: 80, maxLines: 1, ellipsis: " more" });
+    expect(seen(letters)[0]).toBe(`more ${turned(letters.lines[0]!.slice(0, -5))}`);
+  });
+
+  it("counts code points, and omits the characters that X9 removes", () => {
+    const l = lay(`\u{1f44d}\u202b${SHALOM}\u202c!`);
+    expect(l.bidi!.lines[0]!.levels).toHaveLength(8);
+    expect(l.bidi!.lines[0]!.levels[1]).toBe(-1);
+    expect(l.bidi!.lines[0]!.order).not.toContain(1);
+  });
+
+  it("is a frozen part of the layout cache, with the direction in the key", () => {
+    const cache = createTextLayoutCache();
+    const options = { font: "10px f", measurer, lineHeight: 12 };
+    const auto = cache.layout(`${SHALOM} abc.`, options);
+    const ltr = cache.layout(`${SHALOM} abc.`, { ...options, direction: "ltr" });
+    expect(auto.bidi!.direction).toBe("rtl");
+    expect(ltr.bidi!.direction).toBe("ltr");
+    expect(cache.layout(`${SHALOM} abc.`, options)).toBe(auto);
+    expect(Object.isFrozen(auto.bidi) && Object.isFrozen(auto.bidi!.lines) && auto.bidi!.lines.every((x) => Object.isFrozen(x) && Object.isFrozen(x.levels) && Object.isFrozen(x.order))).toBe(true);
+  });
+});
+
+describe("canReorder", () => {
+  it("is true for each code point that can raise a level", { timeout: 60_000 }, () => {
+    const raises = new Set(["R", "AL", "AN", "LRE", "LRO", "RLE", "RLO", "LRI", "RLI", "FSI"]);
+    const missed: string[] = [];
+    for (let p = 0; p <= 0x10ffff; p++) {
+      if (p >= 0xd800 && p <= 0xdfff) continue;
+      if (raises.has(bidiClass(p)) && !canReorder(String.fromCodePoint(p), "auto")) missed.push(p.toString(16));
+    }
+    expect(missed).toEqual([]);
+  });
+});
+
+/** Pieces of texts of mixed directions, with controls, isolates, brackets, numbers and white space that stays. */
+const piece = fc.constantFrom("abc", "x", SHALOM, OLAM, "\u0627\u0644", "\u0661\u0662", "12", "3.5", "(", ")", "-", "!", "\u3000", "\u00a0", " ", "  ", "\n", "\t", "\u2029", "\u001c", "\u2067", "\u2066", "\u2068", "\u2069", "\u202b", "\u202e", "\u202c", "\u{10800}", "\u{1f44d}", "\u0301");
+const text = fc.array(piece, { maxLength: 14 }).map((p) => p.join(""));
+const direction = fc.constantFrom<TextDirection>("auto", "ltr", "rtl");
+
+describe("the laws of the visual order", () => {
+  it("is the order of `resolveText` for a text on one line", async () => {
+    await fc.assert(
+      fc.property(text, direction, (t, d) => {
+        const l = lay(t, { direction: d });
+        const line = l.lines[0]!;
+        fc.pre(l.bidi !== undefined && !line.includes("\u001c"));
+        const all = resolveText(line, d === "auto" ? "auto" : d === "rtl" ? 1 : 0);
+        expect(l.bidi!.lines[0]!.levels).toEqual(all.levels);
+        expect(l.bidi!.lines[0]!.order).toEqual(visualIndexes(all));
+        expect(l.bidi!.direction).toBe((all.paragraphs[0]?.level ?? (d === "rtl" ? 1 : 0)) === 1 ? "rtl" : "ltr");
+      }),
+      { seed: 20261222, numRuns: 2000 },
+    );
+  });
+
+  it("covers each character of each line, for each breaker, with hyphens and forced breaks", async () => {
+    await fc.assert(
+      fc.property(text, direction, fc.integer({ min: 1, max: 12 }), fc.constantFrom("greedy", "total-fit", "balanced"), fc.constantFrom("keep", "anywhere"), fc.boolean(), (t, d, n, breaker, wordBreak, hyphens) => {
+        const l = lay(t, { direction: d, wrapWidth: n * 10, breaker, wordBreak, ...(hyphens ? { hyphenate: (w: string) => [2, w.length - 1] } : {}) });
+        // A hyphen of the text and a hyphen of the hook look the same, so a text with a hyphen gets no hook here.
+        fc.pre(l.bidi !== undefined && !(hyphens && t.includes("-")));
+        const whole = lay(t, { direction: d });
+        const base = l.bidi!.direction === "rtl" ? 1 : 0;
+        expect(l.bidi!.direction).toBe(whole.bidi!.direction);
+        expect(l.bidi!.lines).toHaveLength(l.lineCount);
+        // The characters of the lines in turn are the characters of the text, so their levels are the levels of the text, except at a line end (L1).
+        const points = Array.from(whole.lines[0]!);
+        let at = 0;
+        l.lines.forEach((line, i) => {
+          const own = l.bidi!.lines[i]!;
+          const chars = Array.from(line);
+          expect(own.levels).toHaveLength(chars.length);
+          const kept = own.levels.flatMap((level, k) => (level === -1 ? [] : [k]));
+          expect(own.order).toEqual(visualOrder(kept, kept.map((k) => own.levels[k]!)));
+          chars.forEach((c, k) => {
+            if (hyphens && c === "-") {
+              // This hyphen comes from the hook, so it is at the end of a line and not in the text.
+              expect(k).toBe(chars.length - 1);
+              return;
+            }
+            if (points[at] === " " && c !== " ") at++;
+            expect(points[at]).toBe(c);
+            const level = whole.bidi!.lines[0]!.levels[at++]!;
+            if (own.levels[k] !== level) expect(own.levels[k]).toBe(base);
+          });
+        });
+        expect(at).toBe(points.length);
+      }),
+      { seed: 20261222, numRuns: 2000 },
+    );
+  });
+});

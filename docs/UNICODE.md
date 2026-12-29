@@ -25,6 +25,8 @@ The subpath `@mark1russell7/typeset/segmentation` gives the break positions of U
 | `canvasWords` | The word cache of Blink, not a Unicode algorithm | `WordBreakTest.txt`, as a report only |
 | `resolveLevels`, by class | UAX #9 rules, in this package | `BidiTest.txt` |
 | `resolveLevels`, by code point with `bidiClass` and `bracketOf` | UAX #9 rules with the table of this package | `BidiCharacterTest.txt` |
+| `layoutText` of `./label`, the lines | The breaks of `lineBreaks`, each at the end of a line, with the white space collapsed | `LineBreakTest.txt` |
+| `layoutText` of `./label`, the visual order | The levels and the order of `resolveLevels` for a layout on one line | `BidiCharacterTest.txt`, the lines that keep their white space |
 
 The gate scores the bidi files for the levels and for the order. It gives one score for each paragraph direction of a test, so a file has 6 scores. The levels of a `BidiCharacterTest.txt` test also fail when the paragraph level differs. The key of a reason is `<score>:<line>`, for example `bidiCharacter.rtl.order:300`.
 

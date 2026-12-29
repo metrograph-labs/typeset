@@ -1,10 +1,10 @@
 /**
- * The report of the breakers on the corpus. It gives the parity of greedy with `layoutText` of `@mark1russell7/layout-contract/text`,
+ * The report of the breakers on the corpus. It gives the parity of greedy with `layoutText` of the subpath `./label`,
  * the raggedness of total fit and the spread of balanced. It uses a width function of the code points, so it needs no font
  * file. Start it with `node src/breaking/report.ts`. The output is deterministic.
  */
 import { generateSample, type LengthClass, type ScriptId } from "@typeset/corpus";
-import { createMeasurer, layoutText, TEXT_UNITS } from "@mark1russell7/layout-contract/text";
+import { createMeasurer, layoutText, TEXT_UNITS } from "../label.ts";
 import { balanced, greedy, knuthPlass, linesOf, paragraphOf, raggedness, spread, worstRatio, type Breaker, type Paragraph } from "../breaking.ts";
 import { createPrinter } from "@mark1russell7/text/print";
 

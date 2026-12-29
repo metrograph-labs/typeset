@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/typeset",
   "version": "0.8.5",
-  "description": "Text measurement and line breaking. The subpath ./fonts reads font tables and gives widths, ./measurer gives the advance function of a layout, ./breaking has the line breakers, ./hyphen has hyphen patterns for each language, ./segmentation has the break positions of Unicode, ./bidi has the bidirectional algorithm of Unicode, ./text has a rope, and ./web-fonts has the wait of a page for its web fonts.",
+  "description": "Text measurement and line breaking. The subpath ./fonts reads font tables and gives widths, ./measurer gives the advance function of a layout, ./label lays out the text of a label, ./breaking has the line breakers, ./hyphen has hyphen patterns for each language, ./segmentation has the break positions of Unicode, ./bidi has the bidirectional algorithm of Unicode, ./text has a rope, and ./web-fonts has the wait of a page for its web fonts.",
   "keywords": [
     "typeset",
     "line-breaking",
@@ -35,6 +35,7 @@
     "./hyphen/de": "./src/hyphen/de.ts",
     "./hyphen/fr": "./src/hyphen/fr.ts",
     "./hyphen/es": "./src/hyphen/es.ts",
+    "./label": "./src/label.ts",
     "./measurer": "./src/measurer.ts",
     "./bidi": "./src/bidi.ts",
     "./segmentation": "./src/segmentation.ts",
@@ -92,6 +93,10 @@
         "types": "./build/hyphen/es.d.ts",
         "default": "./build/hyphen/es.js"
       },
+      "./label": {
+        "types": "./build/label.d.ts",
+        "default": "./build/label.js"
+      },
       "./measurer": {
         "types": "./build/measurer.d.ts",
         "default": "./build/measurer.js"
@@ -127,7 +132,7 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^8.0.0",
-    "@mark1russell7/layout-contract": "^0.12.0",
+    "@mark1russell7/rigor-statistics": "^0.2.2",
     "@mark1russell7/text": "^0.0.52",
     "@types/node": "^26.6.5",
     "@typeset/corpus": "workspace:*",

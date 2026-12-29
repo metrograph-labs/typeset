@@ -391,9 +391,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^8.0.0
         version: 8.0.0
-      '@mark1russell7/layout-contract':
-        specifier: ^0.12.0
-        version: 0.12.1
+      '@mark1russell7/rigor-statistics':
+        specifier: ^0.2.2
+        version: 0.2.51
       '@mark1russell7/text':
         specifier: ^0.0.52
         version: 0.0.52
