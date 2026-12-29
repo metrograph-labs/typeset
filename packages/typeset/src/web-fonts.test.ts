@@ -1,3 +1,5 @@
+import { seedOf } from "@mark1russell7/rigor-generators";
+import * as fc from "fast-check";
 import { describe, expect, it, vi } from "vitest";
 import { type FontPage, LATE_SHEET, measuresBeforeFonts, onWebFonts, waitForWebFonts } from "./web-fonts.ts";
 
@@ -63,6 +65,40 @@ describe("waitForWebFonts", () => {
     expect(await came).toMatchObject({ state: "failed", error: { message: "A style sheet of the fonts did not load." } });
     const broken = new Error("no network");
     expect(await waitForWebFonts(["1px A"], { page: pageOf(0, () => Promise.reject(broken)).page })).toEqual({ state: "failed", error: broken });
+  });
+
+  it("gives the result of a plain model for each mix of late sheets and fonts, and leaves no timer (property, seeded)", async () => {
+    const sheet = fc.record({ outcome: fc.constantFrom("load", "load", "ready", "error", "never"), order: fc.nat(99) });
+    const font = fc.record({ name: fc.constantFrom("400 12px A", "700 40px B", "1em C"), loads: fc.boolean() });
+    vi.useFakeTimers();
+    try {
+      await fc.assert(
+        fc.asyncProperty(fc.array(sheet, { maxLength: 4 }), fc.array(font, { maxLength: 3 }), async (sheets, fonts) => {
+          let next = 0;
+          const { page, links, loads } = pageOf(sheets.length, () => (fonts[next++]!.loads ? Promise.resolve([]) : Promise.reject(new Error("no font"))));
+          for (const [i, { outcome }] of sheets.entries()) if (outcome === "ready") Object.assign(links[i]!, { sheet: {} });
+          const done = vi.fn();
+          void waitForWebFonts(fonts.map((one) => one.name), { limitMs: 1000, page }).then(done);
+          const events = sheets.map(({ outcome, order }, i) => ({ outcome, order, link: links[i]! })).filter(({ outcome }) => outcome === "load" || outcome === "error");
+          for (const { outcome, link } of events.sort((a, b) => a.order - b.order)) link.dispatchEvent(new Event(outcome));
+
+          const has = (outcome: string): boolean => sheets.some((one) => one.outcome === outcome);
+          const fontsAsked = !has("error") && !has("never");
+          const state = has("error") ? "failed" : has("never") ? "late" : fonts.every((one) => one.loads) ? "loaded" : "failed";
+          await vi.advanceTimersByTimeAsync(999);
+          expect(done).toHaveBeenCalledTimes(state === "late" ? 0 : 1);
+          // Before the limit, only a wait that did not end has a timer.
+          expect(vi.getTimerCount()).toBe(state === "late" ? 1 : 0);
+          await vi.advanceTimersByTimeAsync(1);
+          expect(done).toHaveBeenCalledTimes(1);
+          expect(done.mock.lastCall).toMatchObject([{ state }]);
+          expect(loads).toEqual(fontsAsked ? fonts.map((one) => one.name) : []);
+        }),
+        { seed: seedOf("typeset/web-fonts"), numRuns: 500 },
+      );
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("takes the document of the page, and a browser with no font set needs no load", async () => {
