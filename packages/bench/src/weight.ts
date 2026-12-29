@@ -161,7 +161,7 @@ export function weightRecordCases(rows: readonly WeightRow[], limit: number | nu
     typeof most === "number" && limit !== null ? { case: id, outcome: value > most ? "beyond" : "pass", value, limit: most, unit: "bytes" } : { case: id, outcome: "no read", value, unit: "bytes" };
   return [
     ...rows.flatMap((row) => [
-      ...(row.cause === "no-line" ? [{ case: `${row.entry} has no line`, outcome: "beyond", value: row.gzip, unit: "bytes" }] : []),
+      ...(row.growth === null && row.line === undefined ? [{ case: `${row.entry} has no line`, outcome: limit === null ? "no read" : "beyond", value: row.gzip, unit: "bytes" }] : []),
       ...(row.growth === null ? [] : [read(`${row.entry} growth`, row.growth, limit)]),
       ...(row.line === undefined ? [] : [read(`${row.entry} line`, row.gzip, row.line.limitGzipBytes)]),
       ...(row.cap === undefined ? [] : [read(`${row.entry} cap`, row.gzip, row.cap)]),

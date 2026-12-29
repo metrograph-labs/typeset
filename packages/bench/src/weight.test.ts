@@ -145,5 +145,6 @@ describe("weightRecordCases", () => {
 
   it("gives a no-read for each case with a null limit", () => {
     expect(read(weights({ ".": 1101 }), null)[0]).toEqual({ case: ". growth", outcome: "no read", value: 101, unit: "bytes" });
+    expect(read(weights({ ".": 1101, "./new": 10 }), null)[1]).toEqual({ case: "./new has no line", outcome: "no read", value: 10, unit: "bytes" });
   });
 });

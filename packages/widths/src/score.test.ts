@@ -88,7 +88,9 @@ describe("the bidi probe gate of T13c", () => {
     const folder = mkdtempSync(join(tmpdir(), "fonts-score-"));
     try {
       const script = fileURLToPath(new URL("./score.ts", import.meta.url));
-      const run = spawnSync(process.execPath, [script, folder, "--out", join(folder, "outcomes.json")], { encoding: "utf8", env: { ...process.env, GATE_RECORD_DIR: join(folder, "gates") } });
+      // The empty folder gives tables with no read. They do not go to the summary of the test job
+      const { GITHUB_STEP_SUMMARY: _summary, GITHUB_OUTPUT: _output, ...env } = process.env;
+      const run = spawnSync(process.execPath, [script, folder, "--out", join(folder, "outcomes.json")], { encoding: "utf8", env: { ...env, GATE_RECORD_DIR: join(folder, "gates") } });
       const kept = readGateRecord(JSON.parse(readFileSync(join(folder, "gates", "fonts-bidi-probe.json"), "utf8")));
       expect(run.status, run.stderr).toBe(1);
       expect([kept?.outcome, kept?.enforced, kept?.cases.length]).toEqual(["no read", true, allArms.length]);
