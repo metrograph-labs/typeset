@@ -4,14 +4,16 @@
  *
  * It also exits with 1 when an entry that no release has fails its line in `newEntries` of that file. An entry over its
  * cap in `caps` also fails. A `null` limit only reports. `docs/BENCH.md` tells the rule.
+ *
+ * Each run also writes the gate record `weight` into the folder `GATE_RECORD_DIR`, also for a pass.
  */
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { gateLine, writeGateLine } from "@mark1russell7/rigor-bench";
+import { gateLine, gateRecord, gateRunPlace, writeGateLine, writeGateRecord } from "@mark1russell7/rigor-bench";
 import { version } from "esbuild";
-import { compareWeights, latestTag, sameWeights, weighRelease, weighTree, type CapLines, type NewEntryLines } from "./weight.ts";
+import { compareWeights, latestTag, sameWeights, weighRelease, weighTree, weightRecordCases, type CapLines, type NewEntryLines } from "./weight.ts";
 
 const { values } = parseArgs({ options: { out: { type: "string" }, tag: { type: "string" } } });
 const repo = fileURLToPath(new URL("../../../", import.meta.url));
@@ -58,6 +60,8 @@ if (summary) appendFileSync(summary, `${lines.join("\n")}\n`);
 const reads = rows.map((row) => ({ case: row.entry, outcome: row.over ? "beyond" : limit === null ? "no read" : "pass" }));
 const causes = rows.filter((row) => row.over).map((row) => `${row.entry}: ${row.cause ?? "over"}`);
 const reasons = [...(causes.length > 0 ? [`the rules: ${causes.join(", ")}`] : []), ...(limit === null ? ["the limit is null, so the gate gives no verdict"] : [])];
-writeGateLine(gateLine(reads, { title: `Weight against ${tag}`, enforced: rows.some((row) => row.over), reason: reasons.join(", and ") }));
+const title = `Weight against ${tag}`;
+writeGateLine(gateLine(reads, { title, enforced: rows.some((row) => row.over), reason: reasons.join(", and ") }));
+writeGateRecord(gateRecord({ gate: "weight", title, enforced: limit !== null, at: new Date(), ...gateRunPlace(process.env), cases: weightRecordCases(rows, limit, repeat) }));
 if (!repeat) console.error("two measures of one tree gave different bytes");
 if (!repeat || rows.some((row) => row.over)) process.exitCode = 1;

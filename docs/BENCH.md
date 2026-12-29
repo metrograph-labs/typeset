@@ -169,6 +169,12 @@ A gate that cannot read a case gives a GitHub warning on its check line. The job
 - The weight gate gives a warning when its limit is `null`.
 - A warning changes no verdict. The exit code of each gate does not change.
 
+A pass gives no check line, so four gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others` and `fonts-bidi-probe`.
+
+- A case has its value and its limit when the gate has them. A case with no read has no value.
+- The bench and the gate of the font stacks write no record.
+- With no `GATE_RECORD_DIR`, a gate writes no file.
+
 ## The change to the rigor homes (T9)
 
 T9 replaced the local copies of the random numbers and the statistics with the rigor packages.
