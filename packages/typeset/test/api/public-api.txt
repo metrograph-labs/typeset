@@ -100,9 +100,38 @@ source: ./hyphen/fr#source
 hyphenate: ./hyphen/es#hyphenate
 source: ./hyphen/es#source
 
+## ./label (build/label.d.ts): names
+
+type AdvanceFn: ./label#AdvanceFn
+type CanvasTextContext: ./label#CanvasTextContext
+DIGITS: ./label#DIGITS
+type MeasurerOptions: ./label#MeasurerOptions
+type MeasurerStats: ./label#MeasurerStats
+PRINTABLE_ASCII: ./label#PRINTABLE_ASCII
+TEXT_UNITS: ./label#TEXT_UNITS
+type TextBidi: ./label#TextBidi
+type TextCharset: ./label#TextCharset
+type TextCharsetOptions: ./label#TextCharsetOptions
+type TextDirection: ./label#TextDirection
+type TextJustify: ./label#TextJustify
+type TextLayout: ./label#TextLayout
+type TextLayoutCache: ./label#TextLayoutCache
+type TextLayoutCacheOptions: ./label#TextLayoutCacheOptions
+type TextLayoutCacheStats: ./label#TextLayoutCacheStats
+type TextLayoutOptions: ./label#TextLayoutOptions
+type TextLineOrder: ./label#TextLineOrder
+type TextMeasurer: ./label#TextMeasurer
+type TextSizing: ./label#TextSizing
+canvasAdvance: ./label#canvasAdvance
+createMeasurer: ./label#createMeasurer
+createTextCharset: ./label#createTextCharset
+createTextLayoutCache: ./label#createTextLayoutCache
+fontKey: ./label#fontKey
+layoutText: ./label#layoutText
+
 ## ./measurer (build/measurer.d.ts): names
 
-type AdvanceFn: ./measurer#AdvanceFn
+type AdvanceFn: ./label#AdvanceFn
 type FontAdvanceOptions: ./measurer#FontAdvanceOptions
 type FontFace: ./measurer#FontFace
 type FontSpec: ./measurer#FontSpec
@@ -516,8 +545,151 @@ export declare const hyphenate: (word: string) => readonly number[];
 ### ./hyphen/fr#source
 export declare const source: HyphenSource;
 
-### ./measurer#AdvanceFn
+### ./label#AdvanceFn
 export type AdvanceFn = (text: string, font: string) => number;
+
+### ./label#CanvasTextContext
+interface CanvasTextContext {
+  font: string;
+  measureText(text: string): {
+    readonly width: number;
+  };
+}
+
+### ./label#DIGITS
+export declare const DIGITS = "0123456789";
+
+### ./label#MeasurerOptions
+interface MeasurerOptions {
+  readonly maxEntries?: number;
+}
+
+### ./label#MeasurerStats
+interface MeasurerStats {
+  readonly requests: number;
+  readonly hits: number;
+  readonly calls: number;
+}
+
+### ./label#PRINTABLE_ASCII
+export declare const PRINTABLE_ASCII = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~";
+
+### ./label#TEXT_UNITS
+export declare const TEXT_UNITS = 64;
+
+### ./label#TextBidi
+interface TextBidi {
+  readonly direction: "ltr" | "rtl";
+  readonly lines: readonly TextLineOrder[];
+}
+
+### ./label#TextCharset
+interface TextCharset {
+  readonly characters: string;
+  covers(text: string): boolean;
+  unit(font: string, measurer: TextMeasurer): number | undefined;
+}
+
+### ./label#TextCharsetOptions
+interface TextCharsetOptions {
+  readonly pairMargin?: number;
+}
+
+### ./label#TextDirection
+type TextDirection = "ltr" | "rtl" | "auto";
+
+### ./label#TextJustify
+interface TextJustify {
+  readonly stretch: number;
+  readonly shrink: number;
+}
+
+### ./label#TextLayout
+interface TextLayout {
+  readonly lines: readonly string[];
+  readonly widths: readonly number[];
+  readonly lineCount: number;
+  readonly width: number;
+  readonly height: number;
+  readonly wrapWidth?: number;
+  readonly truncated: boolean;
+  readonly bounded?: true;
+  readonly ratios?: readonly number[];
+  readonly bidi?: TextBidi;
+}
+
+### ./label#TextLayoutCache
+interface TextLayoutCache {
+  layout(text: string, options: TextLayoutOptions): TextLayout;
+  stats(): TextLayoutCacheStats;
+  reset(): void;
+}
+
+### ./label#TextLayoutCacheOptions
+interface TextLayoutCacheOptions {
+  readonly maxEntries?: number;
+}
+
+### ./label#TextLayoutCacheStats
+interface TextLayoutCacheStats extends MeasurerStats {
+  readonly size: number;
+}
+
+### ./label#TextLayoutOptions
+interface TextLayoutOptions {
+  readonly font: string;
+  readonly measurer: TextMeasurer;
+  readonly lineHeight: number;
+  readonly wrapWidth?: number;
+  readonly maxLines?: number;
+  readonly maxChars?: number;
+  readonly ellipsis?: string;
+  readonly padding?: number;
+  readonly minWidth?: number;
+  readonly maxWidth?: number;
+  readonly wordBreak?: "keep" | "anywhere";
+  readonly breaker?: "greedy" | "total-fit" | "balanced";
+  readonly sizing?: TextSizing;
+  readonly charset?: TextCharset;
+  readonly justify?: TextJustify;
+  readonly hyphenate?: (word: string) => readonly number[];
+  readonly direction?: TextDirection;
+}
+
+### ./label#TextLineOrder
+interface TextLineOrder {
+  readonly levels: readonly number[];
+  readonly order: readonly number[];
+}
+
+### ./label#TextMeasurer
+interface TextMeasurer {
+  advance(segment: string, font: string): number;
+  stats(): MeasurerStats;
+  reset(): void;
+  generation?(): number;
+}
+
+### ./label#TextSizing
+type TextSizing = "exact" | "bound-first" | "bound";
+
+### ./label#canvasAdvance
+export declare function canvasAdvance(context: CanvasTextContext): AdvanceFn;
+
+### ./label#createMeasurer
+export declare function createMeasurer(measure: AdvanceFn, options?: MeasurerOptions): TextMeasurer;
+
+### ./label#createTextCharset
+export declare function createTextCharset(characters: string, options?: TextCharsetOptions): TextCharset;
+
+### ./label#createTextLayoutCache
+export declare function createTextLayoutCache(options?: TextLayoutCacheOptions): TextLayoutCache;
+
+### ./label#fontKey
+export declare function fontKey(font: string): string;
+
+### ./label#layoutText
+export declare function layoutText(text: string, options: TextLayoutOptions): TextLayout;
 
 ### ./measurer#FontAdvanceOptions
 export interface FontAdvanceOptions {

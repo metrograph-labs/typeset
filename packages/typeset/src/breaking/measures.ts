@@ -2,7 +2,7 @@ import { adjustmentRatio, type Line, type Paragraph } from "./paragraph.ts";
 
 /**
  * This function gives the raggedness of the lines for the width `width`: the mean of `((width - line) / width)²` over the
- * lines before the last line. It is 0 for one line. `@mark1russell7/layout-contract/text` uses the same measure.
+ * lines before the last line. It is 0 for one line.
  */
 export function raggedness(lines: readonly Line[], width: number): number {
   if (lines.length < 2) return 0;

@@ -391,9 +391,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^8.0.0
         version: 8.0.0
-      '@mark1russell7/layout-contract':
-        specifier: ^0.12.0
-        version: 0.12.1
+      '@mark1russell7/rigor-statistics':
+        specifier: ^0.2.2
+        version: 0.2.51
       '@mark1russell7/text':
         specifier: ^0.0.52
         version: 0.0.52
@@ -421,9 +421,6 @@ importers:
 
   packages/widths:
     dependencies:
-      '@mark1russell7/layout-contract':
-        specifier: ^0.12.0
-        version: 0.12.1
       '@mark1russell7/rigor-bench':
         specifier: ^0.5.1
         version: 0.5.8(esbuild@0.28.2)
@@ -821,10 +818,6 @@ packages:
     resolution: {integrity: sha512-Z/trlH7R+OTOzufQJTlStXAu8zIHOouHIpEak1YVzERCdcLv5MjwQ6KIP+5AiUXYEMShstTGqsOBb7URNVHDIQ==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/layout-contract@0.12.1':
-    resolution: {integrity: sha512-baMXbeSJSCY11F55tcIBmiKjq4a0gVOPAEkohjXJjsECcXrx4kbrRho3ZDwpnSNY9pRz0zXcKUOO8KjzKoMuuQ==}
-    engines: {node: '>=22.12'}
-
   '@mark1russell7/optional@1.10.1':
     resolution: {integrity: sha512-APKLnMtuxmr/7anhUdYN/U0PPQWR7HvLkwQJwg+aZllNJzRKe7O+QMOFKv0jxOx39SPJQtPnf9N3X0nhX2qrGw==}
     engines: {node: '>=22.12'}
@@ -903,10 +896,6 @@ packages:
         optional: true
       page-lifecycle-tracker:
         optional: true
-
-  '@mark1russell7/predicates@0.1.8':
-    resolution: {integrity: sha512-28JRJNTTBc0tce+nJG2t2+9V4sRmmoqez+pQkdL38ZE26LoCKJQZLT84W/8i6OlKIohJiMgN7VWPVvLLEECDYA==}
-    engines: {node: '>=22'}
 
   '@mark1russell7/quantity@0.4.8':
     resolution: {integrity: sha512-E0R4RoDMdNN+oqSCGsWXVIUo/RCGJozvumrBSoBlWcooJ7ALgW3+OxJ3B2PyrMkvBDNSBBEL7jTZ5I53xkaOrQ==}
@@ -1019,10 +1008,6 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/strategy-space@0.1.3':
-    resolution: {integrity: sha512-d4CjXn9fVxMqTJXcuk5C8rVc8B/fPbZkeL9nsZTyLGLnuzaXl4mUHMJXxzV1zkhQKZnMnvY27WDSOO0mAPtdFQ==}
-    engines: {node: '>=22'}
-
   '@mark1russell7/template-cli@0.2.3':
     resolution: {integrity: sha512-cSf+RSABIdAjkYF5kJE9CqxiimDC17qQKgmawJaC1RIRn00gUWKepUPLUCz3L80qzAMtyW/TW9zzHZNMxYRKmw==}
     engines: {node: '>=22.12'}
@@ -1046,10 +1031,6 @@ packages:
 
   '@mark1russell7/text@0.0.6':
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/typeset@0.8.5':
-    resolution: {integrity: sha512-j2WC2JIIC9jF26H8Y/T+WZMubMcG/DcZ2mCdJwI75bePuAv9Tql9yd8vapmtYf8zNYz2gyAIQJGfwK4DnNDWxg==}
     engines: {node: '>=22.12'}
 
   '@mozilla/readability@0.6.0':
@@ -2578,48 +2559,12 @@ snapshots:
 
   '@mark1russell7/integer@0.1.4': {}
 
-  '@mark1russell7/layout-contract@0.12.1':
-    dependencies:
-      '@mark1russell7/collections': 0.12.8
-      '@mark1russell7/predicates': 0.1.8
-      '@mark1russell7/rigor-generators': 0.2.13
-      '@mark1russell7/rigor-statistics': 0.2.51
-      '@mark1russell7/strategy-space': 0.1.3
-      '@mark1russell7/typeset': 0.8.5
-    transitivePeerDependencies:
-      - '@grafana/faro-web-sdk'
-      - '@mark1russell7/lag'
-      - '@opentelemetry/auto-instrumentations-web'
-      - '@opentelemetry/context-async-hooks'
-      - '@opentelemetry/context-zone'
-      - '@opentelemetry/core'
-      - '@opentelemetry/exporter-logs-otlp-http'
-      - '@opentelemetry/exporter-logs-otlp-proto'
-      - '@opentelemetry/exporter-metrics-otlp-http'
-      - '@opentelemetry/exporter-metrics-otlp-proto'
-      - '@opentelemetry/exporter-trace-otlp-http'
-      - '@opentelemetry/exporter-trace-otlp-proto'
-      - '@opentelemetry/instrumentation'
-      - '@opentelemetry/instrumentation-long-task'
-      - '@opentelemetry/instrumentation-runtime-node'
-      - '@opentelemetry/resources'
-      - '@opentelemetry/sdk-logs'
-      - '@opentelemetry/sdk-metrics'
-      - '@opentelemetry/sdk-node'
-      - '@opentelemetry/sdk-trace'
-      - '@opentelemetry/semantic-conventions'
-      - async-browser-context
-      - page-lifecycle-tracker
-      - zod
-
   '@mark1russell7/optional@1.10.1': {}
 
   '@mark1russell7/otel-ts@0.16.9':
     dependencies:
       '@mark1russell7/text': 0.0.30
       '@opentelemetry/api': 1.10.0
-
-  '@mark1russell7/predicates@0.1.8': {}
 
   '@mark1russell7/quantity@0.4.8':
     dependencies:
@@ -2683,11 +2628,6 @@ snapshots:
       '@mark1russell7/files': 0.0.13
       js-tokens: 10.0.3
 
-  '@mark1russell7/strategy-space@0.1.3':
-    dependencies:
-      '@mark1russell7/rigor-generators': 0.2.13
-      '@mark1russell7/rigor-statistics': 0.2.51
-
   '@mark1russell7/template-cli@0.2.3':
     dependencies:
       '@clack/prompts': 1.9.1
@@ -2702,36 +2642,6 @@ snapshots:
   '@mark1russell7/text@0.0.52': {}
 
   '@mark1russell7/text@0.0.6': {}
-
-  '@mark1russell7/typeset@0.8.5':
-    dependencies:
-      '@mark1russell7/collections': 0.12.8
-      '@mark1russell7/rigor-generators': 0.2.13
-    transitivePeerDependencies:
-      - '@grafana/faro-web-sdk'
-      - '@mark1russell7/lag'
-      - '@opentelemetry/auto-instrumentations-web'
-      - '@opentelemetry/context-async-hooks'
-      - '@opentelemetry/context-zone'
-      - '@opentelemetry/core'
-      - '@opentelemetry/exporter-logs-otlp-http'
-      - '@opentelemetry/exporter-logs-otlp-proto'
-      - '@opentelemetry/exporter-metrics-otlp-http'
-      - '@opentelemetry/exporter-metrics-otlp-proto'
-      - '@opentelemetry/exporter-trace-otlp-http'
-      - '@opentelemetry/exporter-trace-otlp-proto'
-      - '@opentelemetry/instrumentation'
-      - '@opentelemetry/instrumentation-long-task'
-      - '@opentelemetry/instrumentation-runtime-node'
-      - '@opentelemetry/resources'
-      - '@opentelemetry/sdk-logs'
-      - '@opentelemetry/sdk-metrics'
-      - '@opentelemetry/sdk-node'
-      - '@opentelemetry/sdk-trace'
-      - '@opentelemetry/semantic-conventions'
-      - async-browser-context
-      - page-lifecycle-tracker
-      - zod
 
   '@mozilla/readability@0.6.0': {}
 
