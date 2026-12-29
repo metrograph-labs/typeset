@@ -6,274 +6,321 @@
 
 ## . (build/index.d.ts): names
 
-breaking: build/chunks/breaking.d.ts#breaking_d_exports
-fonts: build/chunks/fonts.d.ts#fonts_d_exports
-measurer: build/chunks/measurer.d.ts#measurer_d_exports
-text: build/chunks/text.d.ts#text_d_exports
+breaking: .:breaking#breaking_d_exports
+fonts: .:fonts#fonts_d_exports
+measurer: .:measurer#measurer_d_exports
+text: .:text#text_d_exports
 
 ## ./breaking (build/breaking.d.ts): names
 
-type BalancedOptions: build/chunks/breaking.d.ts#BalancedOptions
-type Box: build/chunks/paragraph.d.ts#Box
-type Breaker: build/chunks/breaking.d.ts#Breaker
-type Glue: build/chunks/paragraph.d.ts#Glue
-type Item: build/chunks/paragraph.d.ts#Item
-type Line: build/chunks/paragraph.d.ts#Line
-type Paragraph: build/chunks/paragraph.d.ts#Paragraph
-type ParagraphOptions: build/chunks/paragraph.d.ts#ParagraphOptions
-type Penalty: build/chunks/paragraph.d.ts#Penalty
-type TotalFitOptions: build/chunks/breaking.d.ts#TotalFitOptions
-type WidthOf: build/chunks/paragraph.d.ts#WidthOf
-adjustmentRatio: build/chunks/paragraph.d.ts#adjustmentRatio
-adjustmentRatios: build/chunks/breaking.d.ts#adjustmentRatios
-balanced: build/chunks/breaking.d.ts#balanced
-balancedBreaker: build/chunks/breaking.d.ts#balancedBreaker
-breakers: build/chunks/breaking.d.ts#breakers
-greedy: build/chunks/breaking.d.ts#greedy
-isBreak: build/chunks/paragraph.d.ts#isBreak
-knuthPlass: build/chunks/breaking.d.ts#knuthPlass
-lineStart: build/chunks/paragraph.d.ts#lineStart
-lineWidth: build/chunks/paragraph.d.ts#lineWidth
-linesOf: build/chunks/paragraph.d.ts#linesOf
-paragraphOf: build/chunks/paragraph.d.ts#paragraphOf
-raggedness: build/chunks/breaking.d.ts#raggedness
-spread: build/chunks/breaking.d.ts#spread
-totalFit: build/chunks/breaking.d.ts#totalFit
-worstRatio: build/chunks/breaking.d.ts#worstRatio
+type BalancedOptions: ./breaking#BalancedOptions
+type Box: ./breaking#Box
+type Breaker: ./breaking#Breaker
+type Glue: ./breaking#Glue
+type Item: ./breaking#Item
+type Line: ./breaking#Line
+type Paragraph: ./breaking#Paragraph
+type ParagraphOptions: ./breaking#ParagraphOptions
+type Penalty: ./breaking#Penalty
+type TotalFitOptions: ./breaking#TotalFitOptions
+type WidthOf: ./breaking#WidthOf
+adjustmentRatio: ./breaking#adjustmentRatio
+adjustmentRatios: ./breaking#adjustmentRatios
+balanced: ./breaking#balanced
+balancedBreaker: ./breaking#balancedBreaker
+breakers: ./breaking#breakers
+greedy: ./breaking#greedy
+isBreak: ./breaking#isBreak
+knuthPlass: ./breaking#knuthPlass
+lineStart: ./breaking#lineStart
+lineWidth: ./breaking#lineWidth
+linesOf: ./breaking#linesOf
+paragraphOf: ./breaking#paragraphOf
+raggedness: ./breaking#raggedness
+spread: ./breaking#spread
+totalFit: ./breaking#totalFit
+worstRatio: ./breaking#worstRatio
 
 ## ./fonts (build/fonts.d.ts): names
 
-type Axis: build/chunks/font.d.ts#Axis
-type Decompress: build/chunks/sfnt.d.ts#Decompress
-type EngineName: build/chunks/engines.d.ts#EngineName
-type EngineRules: build/chunks/engines.d.ts#EngineRules
-type Font: build/chunks/font.d.ts#Font
-type Instance: build/chunks/font.d.ts#Instance
-type MeasureOptions: build/chunks/font.d.ts#MeasureOptions
-type ReadOptions: build/chunks/font.d.ts#ReadOptions
-type ShapingRisk: build/chunks/fonts.d.ts#ShapingRisk
-type ShapingRiskCode: build/chunks/fonts.d.ts#ShapingRiskCode
-type WidthBound: build/chunks/fonts.d.ts#WidthBound
-engines: build/chunks/engines.d.ts#engines
-isEngineName: build/chunks/engines.d.ts#isEngineName
-measureWidth: build/chunks/font.d.ts#measureWidth
-readFont: build/chunks/font.d.ts#readFont
-shapingRisks: build/chunks/fonts.d.ts#shapingRisks
-widthBound: build/chunks/fonts.d.ts#widthBound
+type Axis: ./fonts#Axis
+type Decompress: ./fonts#Decompress
+type EngineName: ./fonts#EngineName
+type EngineRules: ./fonts#EngineRules
+type Font: ./fonts#Font
+type Instance: ./fonts#Instance
+type MeasureOptions: ./fonts#MeasureOptions
+type ReadOptions: ./fonts#ReadOptions
+type ShapingRisk: ./fonts#ShapingRisk
+type ShapingRiskCode: ./fonts#ShapingRiskCode
+type WidthBound: ./fonts#WidthBound
+engines: ./fonts#engines
+isEngineName: ./fonts#isEngineName
+measureWidth: ./fonts#measureWidth
+readFont: ./fonts#readFont
+shapingRisks: ./fonts#shapingRisks
+widthBound: ./fonts#widthBound
 
 ## ./fonts/inspect (build/fonts-inspect.d.ts): names
 
-type IndicSyllableType: build/fonts-inspect.d.ts#IndicSyllableType
-type ShapingBudget: build/chunks/font.d.ts#ShapingBudget
-canvasSegments: build/fonts-inspect.d.ts#canvasSegments
-canvasWords: build/fonts-inspect.d.ts#canvasWords
-defaultFeatures: build/chunks/font.d.ts#defaultFeatures
-glyphAdvances: build/chunks/font.d.ts#glyphAdvances
-indicSyllables: build/fonts-inspect.d.ts#indicSyllables
-readTables: build/chunks/sfnt.d.ts#readTables
-shapingBudget: build/chunks/font.d.ts#shapingBudget
-shapingWords: build/chunks/font.d.ts#shapingWords
+type IndicSyllableType: ./fonts/inspect#IndicSyllableType
+type ShapingBudget: ./fonts/inspect#ShapingBudget
+canvasSegments: ./fonts/inspect#canvasSegments
+canvasWords: ./fonts/inspect#canvasWords
+defaultFeatures: ./fonts/inspect#defaultFeatures
+glyphAdvances: ./fonts/inspect#glyphAdvances
+indicSyllables: ./fonts/inspect#indicSyllables
+readTables: ./fonts/inspect#readTables
+shapingBudget: ./fonts/inspect#shapingBudget
+shapingWords: ./fonts/inspect#shapingWords
 
 ## ./hyphen (build/hyphen.d.ts): names
 
-type HyphenSource: build/chunks/hyphen.d.ts#HyphenSource
-type PatternSet: build/chunks/hyphen.d.ts#PatternSet
-hyphenator: build/chunks/hyphen.d.ts#hyphenator
+type HyphenSource: ./hyphen#HyphenSource
+type PatternSet: ./hyphen#PatternSet
+hyphenator: ./hyphen#hyphenator
 
 ## ./hyphen/en-us (build/hyphen/en-us.d.ts): names
 
-hyphenate: build/hyphen/en-us.d.ts#hyphenate
-source: build/hyphen/en-us.d.ts#source
+hyphenate: ./hyphen/en-us#hyphenate
+source: ./hyphen/en-us#source
 
 ## ./hyphen/de (build/hyphen/de.d.ts): names
 
-hyphenate: build/hyphen/de.d.ts#hyphenate
-source: build/hyphen/de.d.ts#source
+hyphenate: ./hyphen/de#hyphenate
+source: ./hyphen/de#source
 
 ## ./hyphen/fr (build/hyphen/fr.d.ts): names
 
-hyphenate: build/hyphen/fr.d.ts#hyphenate
-source: build/hyphen/fr.d.ts#source
+hyphenate: ./hyphen/fr#hyphenate
+source: ./hyphen/fr#source
 
 ## ./hyphen/es (build/hyphen/es.d.ts): names
 
-hyphenate: build/hyphen/es.d.ts#hyphenate
-source: build/hyphen/es.d.ts#source
+hyphenate: ./hyphen/es#hyphenate
+source: ./hyphen/es#source
 
 ## ./measurer (build/measurer.d.ts): names
 
-type AdvanceFn: build/chunks/measurer.d.ts#AdvanceFn
-type FontAdvanceOptions: build/chunks/measurer.d.ts#FontAdvanceOptions
-type FontFace: build/chunks/measurer.d.ts#FontFace
-type FontSpec: build/chunks/measurer.d.ts#FontSpec
-fontAdvance: build/chunks/measurer.d.ts#fontAdvance
-parseFont: build/chunks/measurer.d.ts#parseFont
-scriptTag: build/chunks/measurer.d.ts#scriptTag
+type AdvanceFn: ./measurer#AdvanceFn
+type FontAdvanceOptions: ./measurer#FontAdvanceOptions
+type FontFace: ./measurer#FontFace
+type FontSpec: ./measurer#FontSpec
+fontAdvance: ./measurer#fontAdvance
+parseFont: ./measurer#parseFont
+scriptTag: ./measurer#scriptTag
 
 ## ./bidi (build/bidi.d.ts): names
 
-type BidiClass: build/bidi.d.ts#BidiClass
-type BidiParagraph: build/bidi.d.ts#BidiParagraph
-type ParagraphDirection: build/bidi.d.ts#ParagraphDirection
-type ResolvedBidi: build/bidi.d.ts#ResolvedBidi
-bidiClass: build/bidi.d.ts#bidiClass
-bracketOf: build/bidi.d.ts#bracketOf
-removed: build/bidi.d.ts#removed
-resolveLevels: build/bidi.d.ts#resolveLevels
-resolveText: build/bidi.d.ts#resolveText
-unicodeVersion: build/bidi.d.ts#unicodeVersion
-visualIndexes: build/bidi.d.ts#visualIndexes
-visualOrder: build/bidi.d.ts#visualOrder
+type BidiClass: ./bidi#BidiClass
+type BidiParagraph: ./bidi#BidiParagraph
+type ParagraphDirection: ./bidi#ParagraphDirection
+type ResolvedBidi: ./bidi#ResolvedBidi
+bidiClass: ./bidi#bidiClass
+bracketOf: ./bidi#bracketOf
+removed: ./bidi#removed
+resolveLevels: ./bidi#resolveLevels
+resolveText: ./bidi#resolveText
+unicodeVersion: ./bidi#unicodeVersion
+visualIndexes: ./bidi#visualIndexes
+visualOrder: ./bidi#visualOrder
 
 ## ./segmentation (build/segmentation.d.ts): names
 
-type LineBreak: build/segmentation.d.ts#LineBreak
-type LineBreakOptions: build/segmentation.d.ts#LineBreakOptions
-complexBreaks: build/segmentation.d.ts#complexBreaks
-graphemes: build/segmentation.d.ts#graphemes
-lineBreaks: build/segmentation.d.ts#lineBreaks
-unicodeVersion: build/segmentation.d.ts#unicodeVersion
-wordBreaks: build/segmentation.d.ts#wordBreaks
-wordBreaksOf: build/segmentation.d.ts#wordBreaksOf
+type LineBreak: ./segmentation#LineBreak
+type LineBreakOptions: ./segmentation#LineBreakOptions
+complexBreaks: ./segmentation#complexBreaks
+graphemes: ./segmentation#graphemes
+lineBreaks: ./segmentation#lineBreaks
+unicodeVersion: ./segmentation#unicodeVersion
+wordBreaks: ./segmentation#wordBreaks
+wordBreaksOf: ./segmentation#wordBreaksOf
 
 ## ./text (build/text.d.ts): names
 
-Text: build/chunks/text.d.ts#Text
-type TextOptions: build/chunks/text.d.ts#TextOptions
+Text: ./text#Text
+type TextOptions: ./text#TextOptions
 
 ## ./web-fonts (build/web-fonts.d.ts): names
 
-FONT_WAIT_MS: build/web-fonts.d.ts#FONT_WAIT_MS
-FontPage: build/web-fonts.d.ts#FontPage
-FontSheetLink: build/web-fonts.d.ts#FontSheetLink
-FontSourcePatterns: build/web-fonts.d.ts#FontSourcePatterns
-FontWait: build/web-fonts.d.ts#FontWait
-FontWaitOptions: build/web-fonts.d.ts#FontWaitOptions
-LATE_SHEET: build/web-fonts.d.ts#LATE_SHEET
-PageFonts: build/web-fonts.d.ts#PageFonts
-measuresBeforeFonts: build/web-fonts.d.ts#measuresBeforeFonts
-onWebFonts: build/web-fonts.d.ts#onWebFonts
-waitForWebFonts: build/web-fonts.d.ts#waitForWebFonts
+FONT_WAIT_MS: ./web-fonts#FONT_WAIT_MS
+FontPage: ./web-fonts#FontPage
+FontSheetLink: ./web-fonts#FontSheetLink
+FontSourcePatterns: ./web-fonts#FontSourcePatterns
+FontWait: ./web-fonts#FontWait
+FontWaitOptions: ./web-fonts#FontWaitOptions
+LATE_SHEET: ./web-fonts#LATE_SHEET
+PageFonts: ./web-fonts#PageFonts
+measuresBeforeFonts: ./web-fonts#measuresBeforeFonts
+onWebFonts: ./web-fonts#onWebFonts
+waitForWebFonts: ./web-fonts#waitForWebFonts
 
 ## Declarations
 
-### build/bidi.d.ts#BidiClass
+### ./bidi#BidiClass
 type BidiClass = "L" | "R" | "AL" | "EN" | "ES" | "ET" | "AN" | "CS" | "NSM" | "BN" | "B" | "S" | "WS" | "ON" | "LRE" | "LRO" | "RLE" | "RLO" | "PDF" | "LRI" | "RLI" | "FSI" | "PDI";
 
-### build/bidi.d.ts#BidiParagraph
+### ./bidi#BidiParagraph
 interface BidiParagraph {
   readonly start: number;
   readonly end: number;
   readonly level: number;
 }
 
-### build/bidi.d.ts#ParagraphDirection
+### ./bidi#ParagraphDirection
 type ParagraphDirection = 0 | 1 | "auto";
 
-### build/bidi.d.ts#ResolvedBidi
+### ./bidi#ResolvedBidi
 interface ResolvedBidi {
   readonly levels: number[];
   readonly paragraphs: readonly BidiParagraph[];
 }
 
-### build/bidi.d.ts#bidiClass
+### ./bidi#bidiClass
 export declare function bidiClass(codePoint: number): BidiClass;
 
-### build/bidi.d.ts#bracketOf
+### ./bidi#bracketOf
 export declare function bracketOf(codePoint: number): number;
 
-### build/bidi.d.ts#removed
+### ./bidi#removed
 export declare const removed = -1;
 
-### build/bidi.d.ts#resolveLevels
+### ./bidi#resolveLevels
 export declare function resolveLevels(classes: readonly BidiClass[], brackets?: readonly number[], direction?: ParagraphDirection): ResolvedBidi;
 
-### build/bidi.d.ts#resolveText
+### ./bidi#resolveText
 export declare function resolveText(text: string, direction?: ParagraphDirection): ResolvedBidi;
 
-### build/bidi.d.ts#unicodeVersion
+### ./bidi#unicodeVersion
 export declare const unicodeVersion = "17.0.0";
 
-### build/bidi.d.ts#visualIndexes
+### ./bidi#visualIndexes
 export declare function visualIndexes({ levels, paragraphs }: ResolvedBidi): number[];
 
-### build/bidi.d.ts#visualOrder
+### ./bidi#visualOrder
 export declare function visualOrder<T>(items: readonly T[], levels: readonly number[]): T[];
 
-### build/chunks/breaking.d.ts#BalancedOptions
+### ./breaking#BalancedOptions
 export interface BalancedOptions {
   readonly steps?: number;
 }
 
-### build/chunks/breaking.d.ts#Breaker
+### ./breaking#Box
+export interface Box {
+  readonly type: "box";
+  readonly text: string;
+  readonly width: number;
+}
+
+### ./breaking#Breaker
 export interface Breaker {
   readonly name: string;
   breaks(paragraph: Paragraph, width: number): number[];
 }
 
-### build/chunks/breaking.d.ts#TotalFitOptions
+### ./breaking#Glue
+export interface Glue {
+  readonly type: "glue";
+  readonly text: string;
+  readonly width: number;
+  readonly stretch?: number;
+  readonly shrink?: number;
+}
+
+### ./breaking#Item
+export type Item = Box | Glue | Penalty;
+
+### ./breaking#Line
+export interface Line {
+  readonly text: string;
+  readonly width: number;
+  readonly start: number;
+  readonly end: number;
+}
+
+### ./breaking#Paragraph
+export interface Paragraph {
+  readonly items: readonly Item[];
+}
+
+### ./breaking#ParagraphOptions
+export interface ParagraphOptions {
+  readonly widthOf: WidthOf;
+  readonly hyphenate?: (word: string) => readonly number[];
+  readonly breaks?: (word: string) => readonly number[];
+  readonly hyphen?: string;
+  readonly hyphenCost?: number;
+  readonly stretch?: number;
+  readonly shrink?: number;
+}
+
+### ./breaking#Penalty
+export interface Penalty {
+  readonly type: "penalty";
+  readonly text: string;
+  readonly width: number;
+  readonly cost: number;
+  readonly flagged: boolean;
+}
+
+### ./breaking#TotalFitOptions
 export interface TotalFitOptions {
   readonly linePenalty?: number;
   readonly flaggedCost?: number;
 }
 
-### build/chunks/breaking.d.ts#adjustmentRatios
+### ./breaking#WidthOf
+export type WidthOf = (text: string) => number;
+
+### ./breaking#adjustmentRatio
+export declare function adjustmentRatio(items: readonly Item[], start: number, end: number, width: number): number;
+
+### ./breaking#adjustmentRatios
 export declare function adjustmentRatios(paragraph: Paragraph, lines: readonly Line[], width: number): number[];
 
-### build/chunks/breaking.d.ts#balanced
+### ./breaking#balanced
 export declare const balanced: Breaker;
 
-### build/chunks/breaking.d.ts#balancedBreaker
+### ./breaking#balancedBreaker
 export declare function balancedBreaker(options?: BalancedOptions): Breaker;
 
-### build/chunks/breaking.d.ts#breakers
+### ./breaking#breakers
 export declare const breakers: Readonly<Record<"greedy" | "total-fit" | "balanced", Breaker>>;
 
-### build/chunks/breaking.d.ts#breaking_d_exports
-declare namespace breaking_d_exports {
-  export { BalancedOptions, Box, Breaker, Glue, Item, Line, Paragraph, ParagraphOptions, Penalty, TotalFitOptions, WidthOf, adjustmentRatio, adjustmentRatios, balanced, balancedBreaker, breakers, greedy, isBreak, knuthPlass, lineStart, lineWidth, linesOf, paragraphOf, raggedness, spread, totalFit, worstRatio };
-}
-
-### build/chunks/breaking.d.ts#greedy
+### ./breaking#greedy
 export declare const greedy: Breaker;
 
-### build/chunks/breaking.d.ts#knuthPlass
+### ./breaking#isBreak
+export declare function isBreak(items: readonly Item[], index: number): boolean;
+
+### ./breaking#knuthPlass
 export declare const knuthPlass: Breaker;
 
-### build/chunks/breaking.d.ts#raggedness
+### ./breaking#lineStart
+export declare function lineStart(items: readonly Item[], index: number): number;
+
+### ./breaking#lineWidth
+export declare function lineWidth(items: readonly Item[], start: number, end: number): number;
+
+### ./breaking#linesOf
+export declare function linesOf(paragraph: Paragraph, breaks: readonly number[]): Line[];
+
+### ./breaking#paragraphOf
+export declare function paragraphOf(text: string, options: ParagraphOptions): Paragraph;
+
+### ./breaking#raggedness
 export declare function raggedness(lines: readonly Line[], width: number): number;
 
-### build/chunks/breaking.d.ts#spread
+### ./breaking#spread
 export declare function spread(lines: readonly Line[]): number;
 
-### build/chunks/breaking.d.ts#totalFit
+### ./breaking#totalFit
 export declare function totalFit(options?: TotalFitOptions): Breaker;
 
-### build/chunks/breaking.d.ts#worstRatio
+### ./breaking#worstRatio
 export declare function worstRatio(paragraph: Paragraph, lines: readonly Line[], width: number): number;
 
-### build/chunks/engines.d.ts#EngineName
-export type EngineName = keyof typeof engines;
-
-### build/chunks/engines.d.ts#EngineRules
-export interface EngineRules {
-  readonly deltas: "round" | "exact";
-  readonly metrics: "own" | "component";
-  readonly rounding: "exact" | "pixel";
-  readonly sum: "exact" | "float32";
-}
-
-### build/chunks/engines.d.ts#engines
-export declare const engines: {
-  readonly freetype: EngineRules;
-  readonly coretext: EngineRules;
-  readonly directwrite: EngineRules;
-};
-
-### build/chunks/engines.d.ts#isEngineName
-export declare function isEngineName(name: string): name is EngineName;
-
-### build/chunks/font.d.ts#Axis
+### ./fonts#Axis
 export interface Axis {
   readonly tag: string;
   readonly min: number;
@@ -281,7 +328,21 @@ export interface Axis {
   readonly max: number;
 }
 
-### build/chunks/font.d.ts#Font
+### ./fonts#Decompress
+export type Decompress = (data: Uint8Array) => Uint8Array;
+
+### ./fonts#EngineName
+export type EngineName = keyof typeof engines;
+
+### ./fonts#EngineRules
+export interface EngineRules {
+  readonly deltas: "round" | "exact";
+  readonly metrics: "own" | "component";
+  readonly rounding: "exact" | "pixel";
+  readonly sum: "exact" | "float32";
+}
+
+### ./fonts#Font
 export interface Font {
   readonly epoch: string;
   readonly unitsPerEm: number;
@@ -301,10 +362,10 @@ export interface Font {
   at(instance: Instance): Font;
 }
 
-### build/chunks/font.d.ts#Instance
+### ./fonts#Instance
 export type Instance = Readonly<Record<string, number>>;
 
-### build/chunks/font.d.ts#MeasureOptions
+### ./fonts#MeasureOptions
 export interface MeasureOptions {
   readonly script?: string;
   readonly rounding?: "exact" | "pixel";
@@ -316,7 +377,7 @@ export interface MeasureOptions {
   readonly sum?: "exact" | "float32";
 }
 
-### build/chunks/font.d.ts#ReadOptions
+### ./fonts#ReadOptions
 export interface ReadOptions {
   readonly decompress?: Decompress;
   readonly instance?: Instance;
@@ -325,44 +386,17 @@ export interface ReadOptions {
   readonly metrics?: "own" | "component";
 }
 
-### build/chunks/font.d.ts#ShapingBudget
-export interface ShapingBudget {
-  operations: number;
-  glyphs: number;
-}
-
-### build/chunks/font.d.ts#defaultFeatures
-export declare const defaultFeatures: readonly string[];
-
-### build/chunks/font.d.ts#glyphAdvances
-export declare function glyphAdvances(font: Font, text: string, options?: MeasureOptions): {
-  glyphs: number[];
-  advances: number[];
-};
-
-### build/chunks/font.d.ts#measureWidth
-export declare function measureWidth(font: Font, text: string, size: number, options?: MeasureOptions): number;
-
-### build/chunks/font.d.ts#readFont
-export declare function readFont(bytes: Uint8Array, options?: ReadOptions): Font;
-
-### build/chunks/font.d.ts#shapingBudget
-export declare function shapingBudget(length: number): ShapingBudget;
-
-### build/chunks/font.d.ts#shapingWords
-export declare function shapingWords(text: string): string[];
-
-### build/chunks/fonts.d.ts#ShapingRisk
+### ./fonts#ShapingRisk
 export interface ShapingRisk {
   readonly code: ShapingRiskCode;
   readonly index: number;
   readonly length: number;
 }
 
-### build/chunks/fonts.d.ts#ShapingRiskCode
+### ./fonts#ShapingRiskCode
 export type ShapingRiskCode = "missing-glyph" | "unshaped-script" | "emoji-zwj" | "variation-selector" | "keycap" | "flag" | "tag" | "positioning";
 
-### build/chunks/fonts.d.ts#WidthBound
+### ./fonts#WidthBound
 export interface WidthBound {
   readonly advance: number;
   readonly kerning: number;
@@ -370,18 +404,68 @@ export interface WidthBound {
   width(length: number, size: number): number;
 }
 
-### build/chunks/fonts.d.ts#fonts_d_exports
-declare namespace fonts_d_exports {
-  export { Axis, Decompress, EngineName, EngineRules, Font, Instance, MeasureOptions, ReadOptions, ShapingRisk, ShapingRiskCode, WidthBound, engines, isEngineName, measureWidth, readFont, shapingRisks, widthBound };
-}
+### ./fonts#engines
+export declare const engines: {
+  readonly freetype: EngineRules;
+  readonly coretext: EngineRules;
+  readonly directwrite: EngineRules;
+};
 
-### build/chunks/fonts.d.ts#shapingRisks
+### ./fonts#isEngineName
+export declare function isEngineName(name: string): name is EngineName;
+
+### ./fonts#measureWidth
+export declare function measureWidth(font: Font, text: string, size: number, options?: MeasureOptions): number;
+
+### ./fonts#readFont
+export declare function readFont(bytes: Uint8Array, options?: ReadOptions): Font;
+
+### ./fonts#shapingRisks
 export declare function shapingRisks(font: Font, text: string, options?: MeasureOptions): ShapingRisk[];
 
-### build/chunks/fonts.d.ts#widthBound
+### ./fonts#widthBound
 export declare function widthBound(font: Font, characters: string, options?: MeasureOptions): WidthBound;
 
-### build/chunks/hyphen.d.ts#HyphenSource
+### ./fonts/inspect#IndicSyllableType
+type IndicSyllableType = "consonant" | "vowel" | "standalone" | "symbol" | "broken" | "non-indic";
+
+### ./fonts/inspect#ShapingBudget
+export interface ShapingBudget {
+  operations: number;
+  glyphs: number;
+}
+
+### ./fonts/inspect#canvasSegments
+export declare function canvasSegments(text: string): string[];
+
+### ./fonts/inspect#canvasWords
+export declare function canvasWords(text: string): string[];
+
+### ./fonts/inspect#defaultFeatures
+export declare const defaultFeatures: readonly string[];
+
+### ./fonts/inspect#glyphAdvances
+export declare function glyphAdvances(font: Font, text: string, options?: MeasureOptions): {
+  glyphs: number[];
+  advances: number[];
+};
+
+### ./fonts/inspect#indicSyllables
+export declare function indicSyllables(text: string): {
+  readonly text: string;
+  readonly type: IndicSyllableType;
+}[];
+
+### ./fonts/inspect#readTables
+export declare function readTables(bytes: Uint8Array, decompress?: Decompress): TableMap;
+
+### ./fonts/inspect#shapingBudget
+export declare function shapingBudget(length: number): ShapingBudget;
+
+### ./fonts/inspect#shapingWords
+export declare function shapingWords(text: string): string[];
+
+### ./hyphen#HyphenSource
 export interface HyphenSource {
   readonly language: string;
   readonly file: string;
@@ -397,7 +481,7 @@ export interface HyphenSource {
   };
 }
 
-### build/chunks/hyphen.d.ts#PatternSet
+### ./hyphen#PatternSet
 export interface PatternSet {
   readonly patterns: string;
   readonly exceptions: string;
@@ -405,13 +489,37 @@ export interface PatternSet {
   readonly right: number;
 }
 
-### build/chunks/hyphen.d.ts#hyphenator
+### ./hyphen#hyphenator
 export declare function hyphenator(set: PatternSet): (word: string) => readonly number[];
 
-### build/chunks/measurer.d.ts#AdvanceFn
+### ./hyphen/de#hyphenate
+export declare const hyphenate: (word: string) => readonly number[];
+
+### ./hyphen/de#source
+export declare const source: HyphenSource;
+
+### ./hyphen/en-us#hyphenate
+export declare const hyphenate: (word: string) => readonly number[];
+
+### ./hyphen/en-us#source
+export declare const source: HyphenSource;
+
+### ./hyphen/es#hyphenate
+export declare const hyphenate: (word: string) => readonly number[];
+
+### ./hyphen/es#source
+export declare const source: HyphenSource;
+
+### ./hyphen/fr#hyphenate
+export declare const hyphenate: (word: string) => readonly number[];
+
+### ./hyphen/fr#source
+export declare const source: HyphenSource;
+
+### ./measurer#AdvanceFn
 export type AdvanceFn = (text: string, font: string) => number;
 
-### build/chunks/measurer.d.ts#FontAdvanceOptions
+### ./measurer#FontAdvanceOptions
 export interface FontAdvanceOptions {
   readonly faces: readonly FontFace[];
   readonly engine?: EngineName | EngineRules;
@@ -419,7 +527,7 @@ export interface FontAdvanceOptions {
   readonly fallback?: AdvanceFn;
 }
 
-### build/chunks/measurer.d.ts#FontFace
+### ./measurer#FontFace
 export interface FontFace {
   readonly family: string;
   readonly data: Uint8Array;
@@ -428,7 +536,7 @@ export interface FontFace {
   readonly decompress?: Decompress;
 }
 
-### build/chunks/measurer.d.ts#FontSpec
+### ./measurer#FontSpec
 export interface FontSpec {
   readonly style: "normal" | "italic" | "oblique";
   readonly angle: number;
@@ -438,100 +546,45 @@ export interface FontSpec {
   readonly families: readonly string[];
 }
 
-### build/chunks/measurer.d.ts#fontAdvance
+### ./measurer#fontAdvance
 export declare function fontAdvance(options: FontAdvanceOptions): (text: string, font: string) => number;
 
-### build/chunks/measurer.d.ts#measurer_d_exports
-declare namespace measurer_d_exports {
-  export { AdvanceFn, FontAdvanceOptions, FontFace, FontSpec, fontAdvance, parseFont, scriptTag };
-}
-
-### build/chunks/measurer.d.ts#parseFont
+### ./measurer#parseFont
 export declare function parseFont(font: string): FontSpec;
 
-### build/chunks/measurer.d.ts#scriptTag
+### ./measurer#scriptTag
 export declare function scriptTag(text: string): string;
 
-### build/chunks/paragraph.d.ts#Box
-export interface Box {
-  readonly type: "box";
-  readonly text: string;
-  readonly width: number;
+### ./segmentation#LineBreak
+interface LineBreak {
+  readonly offset: number;
+  readonly required: boolean;
 }
 
-### build/chunks/paragraph.d.ts#Glue
-export interface Glue {
-  readonly type: "glue";
-  readonly text: string;
-  readonly width: number;
-  readonly stretch?: number;
-  readonly shrink?: number;
+### ./segmentation#LineBreakOptions
+interface LineBreakOptions {
+  readonly complex?: (run: string) => readonly number[];
 }
 
-### build/chunks/paragraph.d.ts#Item
-export type Item = Box | Glue | Penalty;
+### ./segmentation#complexBreaks
+export declare function complexBreaks(run: string): readonly number[];
 
-### build/chunks/paragraph.d.ts#Line
-export interface Line {
-  readonly text: string;
-  readonly width: number;
-  readonly start: number;
-  readonly end: number;
-}
+### ./segmentation#graphemes
+export declare function graphemes(text: string): readonly string[];
 
-### build/chunks/paragraph.d.ts#Paragraph
-export interface Paragraph {
-  readonly items: readonly Item[];
-}
+### ./segmentation#lineBreaks
+export declare function lineBreaks(text: string, options?: LineBreakOptions): readonly LineBreak[];
 
-### build/chunks/paragraph.d.ts#ParagraphOptions
-export interface ParagraphOptions {
-  readonly widthOf: WidthOf;
-  readonly hyphenate?: (word: string) => readonly number[];
-  readonly breaks?: (word: string) => readonly number[];
-  readonly hyphen?: string;
-  readonly hyphenCost?: number;
-  readonly stretch?: number;
-  readonly shrink?: number;
-}
+### ./segmentation#unicodeVersion
+export declare const unicodeVersion = "17.0.0";
 
-### build/chunks/paragraph.d.ts#Penalty
-export interface Penalty {
-  readonly type: "penalty";
-  readonly text: string;
-  readonly width: number;
-  readonly cost: number;
-  readonly flagged: boolean;
-}
+### ./segmentation#wordBreaks
+export declare function wordBreaks(text: string): readonly number[];
 
-### build/chunks/paragraph.d.ts#WidthOf
-export type WidthOf = (text: string) => number;
+### ./segmentation#wordBreaksOf
+export declare function wordBreaksOf(words: readonly string[]): readonly (readonly number[])[];
 
-### build/chunks/paragraph.d.ts#adjustmentRatio
-export declare function adjustmentRatio(items: readonly Item[], start: number, end: number, width: number): number;
-
-### build/chunks/paragraph.d.ts#isBreak
-export declare function isBreak(items: readonly Item[], index: number): boolean;
-
-### build/chunks/paragraph.d.ts#lineStart
-export declare function lineStart(items: readonly Item[], index: number): number;
-
-### build/chunks/paragraph.d.ts#lineWidth
-export declare function lineWidth(items: readonly Item[], start: number, end: number): number;
-
-### build/chunks/paragraph.d.ts#linesOf
-export declare function linesOf(paragraph: Paragraph, breaks: readonly number[]): Line[];
-
-### build/chunks/paragraph.d.ts#paragraphOf
-export declare function paragraphOf(text: string, options: ParagraphOptions): Paragraph;
-
-### build/chunks/sfnt.d.ts#Decompress
-export type Decompress = (data: Uint8Array) => Uint8Array;
-
-### build/chunks/sfnt.d.ts#readTables
-export declare function readTables(bytes: Uint8Array, decompress?: Decompress): TableMap;
-
-### build/chunks/text.d.ts#Text
+### ./text#Text
 export declare class Text {
   private constructor();
   static from(text: string, width: WidthOf, options?: TextOptions): Text;
@@ -548,95 +601,22 @@ export declare class Text {
   replace(start: number, end: number, text: string): Text;
 }
 
-### build/chunks/text.d.ts#TextOptions
+### ./text#TextOptions
 export interface TextOptions {
   readonly separators?: string;
   readonly chunk?: number;
 }
 
-### build/chunks/text.d.ts#text_d_exports
-declare namespace text_d_exports {
-  export { Text, TextOptions };
-}
-
-### build/fonts-inspect.d.ts#IndicSyllableType
-type IndicSyllableType = "consonant" | "vowel" | "standalone" | "symbol" | "broken" | "non-indic";
-
-### build/fonts-inspect.d.ts#canvasSegments
-export declare function canvasSegments(text: string): string[];
-
-### build/fonts-inspect.d.ts#canvasWords
-export declare function canvasWords(text: string): string[];
-
-### build/fonts-inspect.d.ts#indicSyllables
-export declare function indicSyllables(text: string): {
-  readonly text: string;
-  readonly type: IndicSyllableType;
-}[];
-
-### build/hyphen/de.d.ts#hyphenate
-export declare const hyphenate: (word: string) => readonly number[];
-
-### build/hyphen/de.d.ts#source
-export declare const source: HyphenSource;
-
-### build/hyphen/en-us.d.ts#hyphenate
-export declare const hyphenate: (word: string) => readonly number[];
-
-### build/hyphen/en-us.d.ts#source
-export declare const source: HyphenSource;
-
-### build/hyphen/es.d.ts#hyphenate
-export declare const hyphenate: (word: string) => readonly number[];
-
-### build/hyphen/es.d.ts#source
-export declare const source: HyphenSource;
-
-### build/hyphen/fr.d.ts#hyphenate
-export declare const hyphenate: (word: string) => readonly number[];
-
-### build/hyphen/fr.d.ts#source
-export declare const source: HyphenSource;
-
-### build/segmentation.d.ts#LineBreak
-interface LineBreak {
-  readonly offset: number;
-  readonly required: boolean;
-}
-
-### build/segmentation.d.ts#LineBreakOptions
-interface LineBreakOptions {
-  readonly complex?: (run: string) => readonly number[];
-}
-
-### build/segmentation.d.ts#complexBreaks
-export declare function complexBreaks(run: string): readonly number[];
-
-### build/segmentation.d.ts#graphemes
-export declare function graphemes(text: string): readonly string[];
-
-### build/segmentation.d.ts#lineBreaks
-export declare function lineBreaks(text: string, options?: LineBreakOptions): readonly LineBreak[];
-
-### build/segmentation.d.ts#unicodeVersion
-export declare const unicodeVersion = "17.0.0";
-
-### build/segmentation.d.ts#wordBreaks
-export declare function wordBreaks(text: string): readonly number[];
-
-### build/segmentation.d.ts#wordBreaksOf
-export declare function wordBreaksOf(words: readonly string[]): readonly (readonly number[])[];
-
-### build/web-fonts.d.ts#FONT_WAIT_MS
+### ./web-fonts#FONT_WAIT_MS
 export declare const FONT_WAIT_MS = 1500;
 
-### build/web-fonts.d.ts#FontPage
+### ./web-fonts#FontPage
 export interface FontPage {
   querySelectorAll(selector: string): Iterable<unknown>;
   readonly fonts?: PageFonts | undefined;
 }
 
-### build/web-fonts.d.ts#FontSheetLink
+### ./web-fonts#FontSheetLink
 export interface FontSheetLink {
   readonly sheet?: unknown;
   addEventListener(type: "load" | "error", listener: () => void, options: {
@@ -644,14 +624,14 @@ export interface FontSheetLink {
   }): void;
 }
 
-### build/web-fonts.d.ts#FontSourcePatterns
+### ./web-fonts#FontSourcePatterns
 export interface FontSourcePatterns {
   readonly webFont?: RegExp | undefined;
   readonly measure?: RegExp | undefined;
   readonly wait?: RegExp | undefined;
 }
 
-### build/web-fonts.d.ts#FontWait
+### ./web-fonts#FontWait
 export type FontWait = {
   readonly state: "loaded";
 } | {
@@ -661,28 +641,48 @@ export type FontWait = {
   readonly error: unknown;
 };
 
-### build/web-fonts.d.ts#FontWaitOptions
+### ./web-fonts#FontWaitOptions
 export interface FontWaitOptions {
   readonly limitMs?: number | undefined;
   readonly lateSheets?: string | undefined;
   readonly page?: FontPage | undefined;
 }
 
-### build/web-fonts.d.ts#LATE_SHEET
+### ./web-fonts#LATE_SHEET
 export declare const LATE_SHEET = "link[rel=\"stylesheet\"][media=\"print\"]";
 
-### build/web-fonts.d.ts#PageFonts
+### ./web-fonts#PageFonts
 export interface PageFonts {
   addEventListener(type: "loadingdone", listener: () => void): void;
   removeEventListener(type: "loadingdone", listener: () => void): void;
   load(font: string): PromiseLike<unknown>;
 }
 
-### build/web-fonts.d.ts#measuresBeforeFonts
+### ./web-fonts#measuresBeforeFonts
 export declare function measuresBeforeFonts(sources: readonly string[], patterns?: FontSourcePatterns): boolean;
 
-### build/web-fonts.d.ts#onWebFonts
+### ./web-fonts#onWebFonts
 export declare function onWebFonts(again: () => void, page?: FontPage): () => void;
 
-### build/web-fonts.d.ts#waitForWebFonts
+### ./web-fonts#waitForWebFonts
 export declare function waitForWebFonts(fonts: readonly string[], options?: FontWaitOptions): Promise<FontWait>;
+
+### .:breaking#breaking_d_exports
+declare namespace breaking_d_exports {
+  export { BalancedOptions, Box, Breaker, Glue, Item, Line, Paragraph, ParagraphOptions, Penalty, TotalFitOptions, WidthOf, adjustmentRatio, adjustmentRatios, balanced, balancedBreaker, breakers, greedy, isBreak, knuthPlass, lineStart, lineWidth, linesOf, paragraphOf, raggedness, spread, totalFit, worstRatio };
+}
+
+### .:fonts#fonts_d_exports
+declare namespace fonts_d_exports {
+  export { Axis, Decompress, EngineName, EngineRules, Font, Instance, MeasureOptions, ReadOptions, ShapingRisk, ShapingRiskCode, WidthBound, engines, isEngineName, measureWidth, readFont, shapingRisks, widthBound };
+}
+
+### .:measurer#measurer_d_exports
+declare namespace measurer_d_exports {
+  export { AdvanceFn, FontAdvanceOptions, FontFace, FontSpec, fontAdvance, parseFont, scriptTag };
+}
+
+### .:text#text_d_exports
+declare namespace text_d_exports {
+  export { Text, TextOptions };
+}
