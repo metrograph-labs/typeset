@@ -42,7 +42,7 @@ To compare the store with the manifest, do these steps:
 
 ## The license of each file
 
-Each license lets this repository publish its file with no change. So no gate needs a mirror. A test fails when a file of `pinned.json` has no row in this table.
+Each license lets this repository publish its file with no change. So no gate needs a mirror. A test holds each row equal to the license in the sources of the gates. It also fails when a file of `pinned.json` has no row.
 
 | File | Source | License | Notice |
 |---|---|---|---|
@@ -55,14 +55,14 @@ Each license lets this repository publish its file with no change. So no gate ne
 | `LineBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
 | `BidiTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
 | `BidiCharacterTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
-| `hyph-en-us.tex` | `hyphenation/tex-hyphen` | The all-permissive notice of Gerard D.C. Kuiken | In the file |
+| `hyph-en-us.tex` | `hyphenation/tex-hyphen` | the all-permissive notice of Gerard D.C. Kuiken | In the file |
 | `hyph-de-1996.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
 | `hyph-fr.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
 | `hyph-es.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
 | `Lexique383.tsv` | Lexique 3.83 | CC BY-SA 4.0 | In this document |
-| `mhyph.txt` | Moby Hyphenator II, Project Gutenberg 3204 | Public domain | Not necessary |
-| `ushyphex.tex` | TUGboat, from CTAN | The notice of the TeX Users Group: free use, change and distribution | In the file |
-| `webster-1913.txt` | Project Gutenberg 29765 | Public domain | In this document |
+| `mhyph.txt` | Moby Hyphenator II, Project Gutenberg 3204 | public domain | Not necessary |
+| `ushyphex.tex` | TUGboat, from CTAN | free use, change and distribution, by the notice of the TeX Users Group | In the file |
+| `webster-1913.txt` | Project Gutenberg 29765 | public domain | In this document |
 | `noto-sans.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
 | `noto-serif.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
 | `noto-sans-mono.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
@@ -81,7 +81,7 @@ Each license lets this repository publish its file with no change. So no gate ne
 
 The column "Notice" tells where the copy has its notice. These notices are for the files that do not hold their full terms:
 
-- **Unicode files:** © 2025 Unicode®, Inc. The Unicode License v3 is at <https://www.unicode.org/license.txt>.
+- **Unicode files:** The Unicode License v3 asks for its notice with the copies. The last section of this document has it.
 - **`Lexique383.tsv`:** Lexique 3.83, by Boris New and Christophe Pallier, <http://www.lexique.org>. The license is CC BY-SA 4.0, <https://creativecommons.org/licenses/by-sa/4.0/>. The file has no change.
 - **`webster-1913.txt`:** The text is in the public domain in the United States. Its first and last lines hold the name Project Gutenberg, a trademark. The terms are at <https://www.gutenberg.org/policy/license.html>.
 
@@ -93,3 +93,49 @@ The column "Notice" tells where the copy has its notice. These notices are for t
 4. Push the change.
 
 The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. No workflow starts this command, so a person starts it before a merge.
+
+## The notice of the Unicode files
+
+```text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 2025 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+SPDX-License-Identifier: Unicode-3.0
+```

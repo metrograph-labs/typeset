@@ -203,15 +203,18 @@ index 0000000..652517f
 +        # ALL is empty or one flag, so it has no quotes.
 +        run: pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest "$GITHUB_WORKSPACE/pinned.json" --folder "$RUNNER_TEMP/pinned" $ALL
 diff --git a/docs/PINNED.md b/docs/PINNED.md
-index ff8979b..d689865 100644
+index b0db19a..5f41794 100644
 --- a/docs/PINNED.md
 +++ b/docs/PINNED.md
-@@ -92,4 +92,4 @@ The column "Notice" tells where the copy has its notice. These notices are for t
+@@ -92,7 +92,7 @@ The column "Notice" tells where the copy has its notice. These notices are for t
  3. Start `pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest ../../pinned.json --folder <folder>`.
  4. Push the change.
  
 -The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. No workflow starts this command, so a person starts it before a merge.
 +The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. The workflow `pinned-refresh.yml` starts the command on `main`, each week with `--all`, and by hand. For a new pin, start it on the branch before the merge.
+ 
+ ## The notice of the Unicode files
+ 
 diff --git a/packages/conformance/src/hyphen/sources-main.ts b/packages/conformance/src/hyphen/sources-main.ts
 deleted file mode 100644
 index 8884e58..0000000
