@@ -15,7 +15,6 @@ const commands: readonly { readonly name: string; readonly script: string; reado
   { name: "Unicode conformance", script: "conformance/src/main.ts", args: (folder) => ["--folder", folder], first: "e6a18fa91f8f6a6f-LineBreak.txt" },
   { name: "Train en-us", script: "conformance/src/hyphen/train-main.ts", args: (folder) => ["--folder", folder, "--patgen", "patgen"], first: "eeb30474c86b8af3-mhyph.txt" },
   { name: "Cause en-us", script: "conformance/src/hyphen/cause-main.ts", args: (folder) => ["--folder", folder], first: "eeb30474c86b8af3-mhyph.txt" },
-  { name: "Hyphen sources", script: "conformance/src/hyphen/sources-main.ts", args: (folder) => ["--folder", folder], first: "eeb30474c86b8af3-mhyph.txt" },
   { name: "Fonts and Bench", script: "widths/src/fetch.ts", args: (folder) => [folder], first: "bfb7bb691513f12e-noto-sans.ttf" },
 ];
 

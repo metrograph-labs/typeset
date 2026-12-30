@@ -92,4 +92,4 @@ The column "Notice" tells where the copy has its notice. Each font file holds it
 3. Start `pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest ../../pinned.json --folder <folder>`.
 4. Push the change.
 
-The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. No workflow starts this command, so a person starts it before a merge.
+The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. The workflow `pinned-refresh.yml` starts the command on `main`, each week with `--all`, and by hand. For a new pin, start it on the branch before the merge.

@@ -15,6 +15,7 @@ on:
       - "packages/bench/src/**"
       - "packages/bench/weight.json"
       - "packages/typeset/package.json"
+      - "pinned.json"
       - "pnpm-lock.yaml"
       - ".github/workflows/bench.yml"
   workflow_dispatch:
@@ -66,6 +67,7 @@ jobs:
             packages/typeset/src/**
             packages/widths/src/**
             packages/bench/src/**
+            pinned.json
             .github/workflows/bench.yml
       - id: weight
         uses: mark1russell7/template/.github/actions/changes@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
