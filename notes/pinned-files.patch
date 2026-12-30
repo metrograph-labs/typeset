@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/bench.yml b/.github/workflows/bench.yml
-index dd2184c..6396685 100644
+index 5b1f108..71f1501 100644
 --- a/.github/workflows/bench.yml
 +++ b/.github/workflows/bench.yml
 @@ -15,6 +15,7 @@ on:
@@ -17,9 +17,9 @@ index dd2184c..6396685 100644
 +            pinned.json
              .github/workflows/bench.yml
        - id: weight
-         uses: mark1russell7/template/.github/actions/changes@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+         uses: mark1russell7/template/.github/actions/changes@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
 diff --git a/.github/workflows/fonts.yml b/.github/workflows/fonts.yml
-index 547b02a..c2e5db3 100644
+index e7380ee..1cb9360 100644
 --- a/.github/workflows/fonts.yml
 +++ b/.github/workflows/fonts.yml
 @@ -44,6 +44,7 @@ jobs:
@@ -95,7 +95,7 @@ index 6538018..0000000
 -          path: ${{ runner.temp }}/hyphen
 -          key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
 diff --git a/.github/workflows/hyphen-train.yml b/.github/workflows/hyphen-train.yml
-index c2c4302..8b36caa 100644
+index a71deaa..f96df6d 100644
 --- a/.github/workflows/hyphen-train.yml
 +++ b/.github/workflows/hyphen-train.yml
 @@ -3,7 +3,7 @@ name: Hyphen train
@@ -127,10 +127,10 @@ index c2c4302..8b36caa 100644
 -        with:
 -          path: ${{ runner.temp }}/hyphen
 -          key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
-       - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+       - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
        - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
          with:
-@@ -101,11 +98,6 @@ jobs:
+@@ -105,11 +102,6 @@ jobs:
        - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
          with:
            persist-credentials: false
@@ -139,12 +139,12 @@ index c2c4302..8b36caa 100644
 -        with:
 -          path: ${{ runner.temp }}/hyphen
 -          key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
-       - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
+       - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
        - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
          with:
 diff --git a/.github/workflows/pinned-refresh.yml b/.github/workflows/pinned-refresh.yml
 new file mode 100644
-index 0000000..5f484d4
+index 0000000..652517f
 --- /dev/null
 +++ b/.github/workflows/pinned-refresh.yml
 @@ -0,0 +1,54 @@
@@ -162,7 +162,7 @@ index 0000000..5f484d4
 +      - pinned.json
 +      - .github/workflows/pinned-refresh.yml
 +  schedule:
-+    - cron: "58 5 * * 1"
++    - cron: "43 5 * * 1"
 +  workflow_dispatch:
 +    inputs:
 +      all:
@@ -188,12 +188,12 @@ index 0000000..5f484d4
 +      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 +        with:
 +          persist-credentials: false
-+      - uses: mark1russell7/template/.github/actions/setup-pnpm@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
++      - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
 +      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
 +        with:
 +          node-version: 26
 +          cache: pnpm
-+      - uses: mark1russell7/template/.github/actions/pnpm-install@a55d71a690c38429fdaee0ec15e8863f1df45970 # main
++      - uses: mark1russell7/template/.github/actions/pnpm-install@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
 +        with:
 +          args: --frozen-lockfile --filter @typeset/corpus...
 +      - name: Refresh
@@ -203,10 +203,10 @@ index 0000000..5f484d4
 +        # ALL is empty or one flag, so it has no quotes.
 +        run: pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest "$GITHUB_WORKSPACE/pinned.json" --folder "$RUNNER_TEMP/pinned" $ALL
 diff --git a/docs/PINNED.md b/docs/PINNED.md
-index 4ad3329..2bbd632 100644
+index ff8979b..d689865 100644
 --- a/docs/PINNED.md
 +++ b/docs/PINNED.md
-@@ -47,4 +47,4 @@ To compare the store with the manifest, do these steps:
+@@ -92,4 +92,4 @@ The column "Notice" tells where the copy has its notice. These notices are for t
  3. Start `pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest ../../pinned.json --folder <folder>`.
  4. Push the change.
  
