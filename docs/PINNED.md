@@ -40,9 +40,54 @@ To compare the store with the manifest, do these steps:
 1. Start `gh release view pinned-files --json assets > assets.json`.
 2. Start `pnpm pinned --assets assets.json`. It ends with 1 when an asset is absent or different.
 
+## The license of each file
+
+Each license lets this repository publish its file with no change. So no gate needs a mirror. A test fails when a file of `pinned.json` has no row in this table.
+
+| File | Source | License | Notice |
+|---|---|---|---|
+| `LineBreak.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `EastAsianWidth.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `DerivedBidiClass.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `BidiBrackets.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `GraphemeBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `WordBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `LineBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `BidiTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `BidiCharacterTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | In this document |
+| `hyph-en-us.tex` | `hyphenation/tex-hyphen` | The all-permissive notice of Gerard D.C. Kuiken | In the file |
+| `hyph-de-1996.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
+| `hyph-fr.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
+| `hyph-es.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
+| `Lexique383.tsv` | Lexique 3.83 | CC BY-SA 4.0 | In this document |
+| `mhyph.txt` | Moby Hyphenator II, Project Gutenberg 3204 | Public domain | Not necessary |
+| `ushyphex.tex` | TUGboat, from CTAN | The notice of the TeX Users Group: free use, change and distribution | In the file |
+| `webster-1913.txt` | Project Gutenberg 29765 | Public domain | In this document |
+| `noto-sans.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-serif.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-mono.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-arabic.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-hebrew.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-devanagari.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-thai.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-sc.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-jp.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-kr.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-emoji.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `source-sans-3.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-bengali.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-khmer.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+| `noto-sans-mongolian.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file |
+
+The column "Notice" tells where the copy has its notice. These notices are for the files that do not hold their full terms:
+
+- **Unicode files:** © 2025 Unicode®, Inc. The Unicode License v3 is at <https://www.unicode.org/license.txt>.
+- **`Lexique383.tsv`:** Lexique 3.83, by Boris New and Christophe Pallier, <http://www.lexique.org>. The license is CC BY-SA 4.0, <https://creativecommons.org/licenses/by-sa/4.0/>. The file has no change.
+- **`webster-1913.txt`:** The text is in the public domain in the United States. Its first and last lines hold the name Project Gutenberg, a trademark. The terms are at <https://www.gutenberg.org/policy/license.html>.
+
 ## Add or change a file
 
-1. Make sure that the license lets this repository publish the file.
+1. Make sure that the license lets this repository publish the file. Add its row to the table of the licenses.
 2. Change the source of the file in its package, and its entry in `pinned.json`. A test keeps the two the same.
 3. Start `pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest ../../pinned.json --folder <folder>`.
 4. Push the change.
