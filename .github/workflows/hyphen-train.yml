@@ -3,7 +3,7 @@ name: Hyphen train
 # The training of the en-us patterns with patgen on the training half of Moby Hyphenator II (T14c). The job scores the trained
 # set and the shipped set on the held-out half and on the TUGboat exceptions, with bootstrap intervals. The patterns and the
 # record are an artifact. The job fails when a new training differs from the files in data/hyphen.
-# The job starts on a pull request that changes the training, and by hand.
+# The job starts on a pull request that changes the training, and by hand. The lists come from the store of docs/PINNED.md.
 
 on:
   pull_request:
@@ -40,7 +40,9 @@ jobs:
             packages/conformance/src/hyphen/cause-main.ts
             packages/conformance/data/hyphen/en-us-cause.json
             packages/conformance/src/hyphen/sources.ts
-            packages/conformance/src/pinned.ts
+            packages/corpus/src/pinned.ts
+            packages/corpus/package.json
+            pinned.json
             packages/conformance/data/hyphen/en-us-train-params.json
             packages/conformance/data/hyphen/en-us-moby.pat
             packages/conformance/data/hyphen/en-us-train.json
@@ -61,11 +63,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The pinned files from the cache of main (hyphen-sources.yml). On a miss, pinnedBytes fetches them from their hosts.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/hyphen
-          key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
       - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -105,11 +102,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The pinned files from the cache of main (hyphen-sources.yml). On a miss, pinnedBytes fetches them from their hosts.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/hyphen
-          key: hyphen-sources-${{ hashFiles('packages/conformance/src/hyphen/sources.ts') }}
       - uses: mark1russell7/template/.github/actions/setup-pnpm@5ed5ba9613f48fce4c744bfbbced960d026438ac # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

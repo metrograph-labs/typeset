@@ -44,6 +44,7 @@ jobs:
             packages/corpus/src/**
             packages/widths/src/**
             packages/typeset/src/**
+            pinned.json
             .github/workflows/fonts.yml
       # The paths above do not see a bump of playwright, which changes only the lock. This step compares that one entry.
       - if: github.event_name == 'pull_request'

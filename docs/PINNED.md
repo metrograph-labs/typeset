@@ -40,11 +40,56 @@ To compare the store with the manifest, do these steps:
 1. Start `gh release view pinned-files --json assets > assets.json`.
 2. Start `pnpm pinned --assets assets.json`. It ends with 1 when an asset is absent or different.
 
+## The license of each file
+
+Each license lets this repository publish its file with no change. So no gate needs a mirror. A test fails when a file of `pinned.json` has no row. It holds the rows of the patterns and the lists equal to the sources of the gates. Each file of the groups `unicode` and `fonts` has the one license of its group. A file with another license needs another group.
+
+| File | Source | License | Notice |
+|---|---|---|---|
+| `LineBreak.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `EastAsianWidth.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `DerivedBidiClass.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `BidiBrackets.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `GraphemeBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `WordBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `LineBreakTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `BidiTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `BidiCharacterTest.txt` | Unicode Character Database 17.0.0 | Unicode License v3 | `docs/licenses/Unicode-3.0.txt` |
+| `hyph-en-us.tex` | `hyphenation/tex-hyphen` | the all-permissive notice of Gerard D.C. Kuiken | In the file |
+| `hyph-de-1996.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
+| `hyph-fr.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
+| `hyph-es.tex` | `hyphenation/tex-hyphen` | MIT | In the file |
+| `Lexique383.tsv` | Lexique 3.83 | CC BY-SA 4.0 | In this document |
+| `mhyph.txt` | Moby Hyphenator II, Project Gutenberg 3204 | public domain | Not necessary |
+| `ushyphex.tex` | TUGboat, from CTAN | free use, change and distribution, by the notice of the TeX Users Group | In the file |
+| `webster-1913.txt` | Project Gutenberg 29765 | public domain | In this document |
+| `noto-sans.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-serif.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-mono.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-arabic.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-hebrew.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-devanagari.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-thai.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-sc.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-jp.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-kr.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-emoji.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `source-sans-3.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-bengali.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-khmer.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+| `noto-sans-mongolian.ttf` | `google/fonts` | SIL Open Font License 1.1 | In the file, and `docs/licenses/OFL-1.1.txt` |
+
+The column "Notice" tells where the copy has its notice. Each font file holds its copyright line and the name of its license. These are the notices for the other files with no full terms:
+
+- **Unicode files:** © 2025 Unicode, Inc. The license asks for its full notice with the copies, so `docs/licenses/Unicode-3.0.txt` has it.
+- **`Lexique383.tsv`:** Lexique 3.83, by Boris New and Christophe Pallier, <http://www.lexique.org>. The license is CC BY-SA 4.0, <https://creativecommons.org/licenses/by-sa/4.0/>. The file has no change.
+- **`webster-1913.txt`:** The text is in the public domain in the United States. Its first and last lines hold the name Project Gutenberg, a trademark. The terms are at <https://www.gutenberg.org/policy/license.html>.
+
 ## Add or change a file
 
-1. Make sure that the license lets this repository publish the file.
+1. Make sure that the license lets this repository publish the file. Add its row to the table of the licenses.
 2. Change the source of the file in its package, and its entry in `pinned.json`. A test keeps the two the same.
 3. Start `pnpm --filter @typeset/corpus exec rigor-pinned refresh --manifest ../../pinned.json --folder <folder>`.
 4. Push the change.
 
-The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. No workflow starts this command, so a person starts it before a merge.
+The command of step 3 gets each file that the store does not have from its URL. It checks the size and the SHA-256, and then it uploads the file. It needs `gh` and a login that can write releases. With `--all`, it also checks that each URL gives the same bytes as before. The workflow `pinned-refresh.yml` starts the command on `main`, each week with `--all`, and by hand. For a new pin, start it on the branch before the merge.
