@@ -134,7 +134,7 @@
     "@mark1russell7/cue": "^8.0.0",
     "@mark1russell7/rigor-statistics": "^0.2.2",
     "@mark1russell7/rigor-testkit": "^0.3.14",
-    "@mark1russell7/text": "^0.0.52",
+    "@mark1russell7/text": "^0.2.0",
     "@types/node": "^26.6.5",
     "@typeset/corpus": "workspace:*",
     "@vitest/coverage-v8": "^5.0.3",
