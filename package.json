@@ -24,7 +24,8 @@
     "weight": "pnpm --filter @typeset/bench run weight"
   },
   "sitePages": {
-    "bareErrors": "fail"
+    "bareErrors": "fail",
+    "oneBar": "fail"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

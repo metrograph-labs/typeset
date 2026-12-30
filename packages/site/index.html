@@ -11,25 +11,23 @@
   </head>
   <body>
     <a class="skip" href="#lab">Skip to the lab</a>
-    <header class="top">
-      <div class="brand">
-        <p class="wordmark"><span class="mark" aria-hidden="true">T</span>typeset</p>
-        <nav class="links" aria-label="Links">
+    <!-- The shared site bar (site-bar in .github/site.json) is the one bar of the page, so the page has no header. -->
+    <main>
+      <div class="top">
+        <h1>Text widths from the font file, checked against your browser</h1>
+        <p class="lead">
+          typeset reads the advance of each glyph and the kerning from the font tables. It does not draw the text. This page loads a real font, measures text with the tables and with the canvas of your browser, and shows the difference.
+        </p>
+        <nav class="links" aria-label="Sections">
           <a href="#lab">Lab</a>
           <a href="#justify">Justified lines</a>
           <a href="#sweep">Sweep</a>
           <a href="#breakers">Breakers</a>
           <a href="#ci">CI platforms</a>
         </nav>
+        <div class="tiles" id="tiles" aria-label="The Latin result of CI on each platform"></div>
       </div>
-      <h1>Text widths from the font file, checked against your browser</h1>
-      <p class="lead">
-        typeset reads the advance of each glyph and the kerning from the font tables. It does not draw the text. This page loads a real font, measures text with the tables and with the canvas of your browser, and shows the difference.
-      </p>
-      <div class="tiles" id="tiles" aria-label="The Latin result of CI on each platform"></div>
-    </header>
 
-    <main>
       <section id="lab" class="panel" aria-labelledby="lab-title">
         <div class="panel-head">
           <h2 id="lab-title">Lab <span class="tag">live</span></h2>
