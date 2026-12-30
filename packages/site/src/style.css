@@ -61,12 +61,9 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .skip { position: absolute; left: -999px; top: 0; }
 .skip:focus { left: 8px; top: 8px; background: var(--surface); padding: 6px 10px; z-index: 10; }
 
-/* The header */
-.top { max-width: 1120px; margin: 0 auto; padding: 20px 20px 8px; }
-.brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.wordmark { margin: 0; font-weight: 700; font-size: 20px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.01em; }
-.mark { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: #162033; color: #f3efe6; font: 700 17px/1 Georgia, serif; box-shadow: inset 0 -3px 0 #e98b3a; }
-.links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; }
+/* The first part of main: the title, the lead, the links to the sections and the tiles */
+.top { min-width: 0; }
+.links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 15px; margin-bottom: 18px; }
 .links a { color: var(--muted); text-decoration: none; }
 .links a:hover { color: var(--text); text-decoration: underline; }
 .top h1 { font-size: clamp(26px, 4.4vw, 40px); margin: 22px 0 10px; letter-spacing: -0.02em; max-width: 22ch; }
@@ -191,7 +188,7 @@ table { border-collapse: collapse; font-size: 14px; }
   .readout { grid-template-columns: 1fr 1fr; }
   .readout .err { grid-column: 1 / -1; }
   .panel { padding: 14px 14px 16px; }
-  .top, main { padding-left: 12px; padding-right: 12px; }
+  main { padding-left: 12px; padding-right: 12px; }
   .text-row { flex-direction: column; }
   .heat-cell { min-width: 44px; font-size: 11px; padding: 6px 2px; }
   .heat th.row-head { white-space: normal; font-size: 13px; }
