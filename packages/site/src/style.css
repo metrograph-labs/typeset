@@ -5,6 +5,9 @@
   --surface: #fcfcfb;
   --surface-2: #f0eee8;
   --line: #dedbd2;
+  /* The shared site bar (site-bar in .github/site.json) has the colors of the page, in both themes */
+  --site-bar-bg: var(--bg);
+  --site-bar-rule: var(--line);
   --text: #15171c;
   --muted: #5a5954;
   --faint: #8a887f;

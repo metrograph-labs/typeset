@@ -11,5 +11,6 @@
     "SITE_BASE": "/{repo}"
   },
   "roadmap": "docs/ROADMAP.md",
-  "site-name": "typeset"
+  "site-name": "typeset",
+  "site-bar": true
 }
