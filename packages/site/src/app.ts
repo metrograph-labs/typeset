@@ -486,7 +486,8 @@ function renderBreaks(): void {
       button.type = "button";
       button.dataset["level"] = String(view.level);
       button.dataset["verdict"] = cell.verdict;
-      button.setAttribute("aria-label", lines.join(". "));
+      // The name starts with the text that the button shows (WCAG 2.5.3, Label in Name)
+      button.setAttribute("aria-label", [button.textContent, ...lines].join(". "));
       button.addEventListener("pointerenter", () => showTip(button, lines));
       button.addEventListener("pointerleave", hideTip);
       button.addEventListener("focus", () => showTip(button, lines));
