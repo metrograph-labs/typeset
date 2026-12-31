@@ -19,14 +19,15 @@ afterEach(() => {
 });
 
 describe("the cases of the text cost", () => {
-  it("each arm draws the same 2,000 labels, and only the arm text.trees makes a tree", () => {
+  it("each arm draws the same 2,000 labels, and only the arm text.trees asks for the parts of each text", () => {
+    // The count of trees is not visible here: `lazy.test.ts` of typeset counts them, and the ratio of the gate shows them
     const chunks = vi.spyOn(Text.prototype, "chunks");
     const results = Object.entries(cases).map(([name, benchCase]) => {
       chunks.mockClear();
-      return { name, result: benchCase.run(benchCase.setup()), trees: chunks.mock.calls.length };
+      return { name, result: benchCase.run(benchCase.setup()), asked: chunks.mock.calls.length };
     });
     expect(new Set(results.map(({ result }) => result)).size).toBe(1);
-    expect(results.map(({ name, trees }) => [name, trees])).toEqual([
+    expect(results.map(({ name, asked }) => [name, asked])).toEqual([
       ["text.strings", 0],
       ["text.texts", 0],
       ["text.trees", pageLabels],
@@ -87,7 +88,7 @@ describe("the limit of the text cost", () => {
   });
 
   it("the file of the runs has each run one time, with a bound", () => {
-    const { runs } = JSON.parse(readFileSync(new URL("../../text-cost.json", import.meta.url), "utf8")) as { runs: readonly CostRun[] };
+    const { runs } = JSON.parse(readFileSync(new URL("./runs.json", import.meta.url), "utf8")) as { runs: readonly CostRun[] };
     expect(new Set(runs.map(({ run, job }) => `${run}/${job}`)).size).toBe(runs.length);
     for (const { run, bound } of runs) {
       expect(run).toMatch(/^\d+$/);

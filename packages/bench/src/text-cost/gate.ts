@@ -2,7 +2,7 @@
  * The gate of the cost of a short text: the time to draw 2,000 labels that are a `Text`, over the time with plain strings.
  * It has its own small run of 4 arms, so it adds approximately one minute to the bench and no arm to its order.
  *
- * The limit comes from the runs in `packages/bench/text-cost.json`. With fewer than 5 runs, the gate has no limit, and it
+ * The limit comes from the runs in `runs.json` of this folder. With fewer than 5 runs, the gate has no limit, and it
  * only reports. `docs/BENCH.md` tells the rule.
  */
 import { fileURLToPath } from "node:url";

@@ -198,7 +198,8 @@ describe("the Text rope", () => {
     let scale = 1;
     const width = (text: string): number => scale * fakeWidth(text);
     const flat = "the office of the fish and the official fish of the office ".repeat(20);
-    Text.from(flat, width, { chunk: 16 });
+    // The read of the width makes the tree of the first rope, and puts its windows into the memory
+    expect(Text.from(flat, width, { chunk: 16 }).insert(7, "x y").width).toBeGreaterThan(0);
     scale = 2;
     const text = Text.from(flat, width, { chunk: 16 }).insert(7, "x y");
     expect(text.width).toBeCloseTo(width(text.toString()), 9);

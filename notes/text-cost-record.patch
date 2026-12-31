@@ -1,0 +1,33 @@
+diff --git a/.github/workflows/bench.yml b/.github/workflows/bench.yml
+index 0920d5d..4188b98 100644
+--- a/.github/workflows/bench.yml
++++ b/.github/workflows/bench.yml
+@@ -1,6 +1,7 @@
+ # The bench of typeset (docs/BENCH.md). Each round starts one fresh process for each arm, and the order
+ # of the arms turns each round. The A/A pair gives the noise floor. The raw records are the artifact bench-records.
+-# The bench has no limit yet: a limit comes from 5 runs or more of workflow_dispatch (the rule limit-from-runs).
++# The gate text-cost gets its limit from packages/bench/src/text-cost/runs.json. The other arms have no limit yet: a limit
++# comes from 5 runs or more of workflow_dispatch (the rule limit-from-runs).
+ # The job weight has a limit: its bytes do not depend on the runner, so one measure gives it (docs/BENCH.md).
+ name: Bench
+ 
+@@ -109,11 +110,19 @@ jobs:
+       # A fixture of the measurer cases, not a part of the harness: the pinned fonts, with the SHA-256 of each file
+       - name: Fetch the pinned fonts
+         run: node packages/widths/src/fetch.ts "$RUNNER_TEMP/fonts"
++      - uses: mark1russell7/template/.github/actions/gate-record@39524e6593c93fe07035ed2f18caebf990a02a5d # main
++        with:
++          mode: start
+       - name: Run the bench
+         # main.ts also writes the table of the arms to the summary of the job
+         env:
+           TYPESET_FONTS: ${{ runner.temp }}/fonts
+         run: pnpm bench ${ROUNDS:+--rounds "$ROUNDS"} ${ARMS:+--arms "$ARMS"} --out "$GITHUB_WORKSPACE/bench-records.json" --label "$PREDICTION"
++      # A gate that blocks also keeps its record.
++      - uses: mark1russell7/template/.github/actions/gate-record@39524e6593c93fe07035ed2f18caebf990a02a5d # main
++        if: always()
++        with:
++          mode: upload
+       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+         with:
+           name: bench-records-${{ matrix.run }}

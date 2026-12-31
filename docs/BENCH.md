@@ -81,7 +81,7 @@ The run [41446214122](https://github.com/metrograph-labs/typeset/actions/runs/41
 
 ## The cost of a short text
 
-A label of one word is a short text. It costs almost the same as a plain string, because `Text.from` makes no tree. The gate `text-cost` holds this.
+A label of one word is a short text. It costs almost the same as a plain string, because `Text.from` makes no tree. The gate `text-cost` reads this cost. It blocks nothing until it has a limit.
 
 - The gate has its own run before the other arms, with 4 arms and 24 rounds. Thus it adds no arm to the order of the bench.
 - Each arm draws the same 2,000 labels of one word: it reads the string and the width, and it calls `layoutText`.
@@ -93,9 +93,11 @@ A label of one word is a short text. It costs almost the same as a plain string,
 
 The limit comes from CI, never from a development machine:
 
-- `packages/bench/text-cost.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
-- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate only reports.
+- `packages/bench/src/text-cost/runs.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
+- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate only reports, and its check line is a warning.
+- Until then, the count of nodes in `lazy.test.ts` of typeset holds the lazy tree. It fails when `Text.from` makes a tree.
 - To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
+- The patch `notes/text-cost-record.patch` keeps the gate record of each bench job as an artifact.
 
 ## The bias of an order that does not reverse (T11)
 

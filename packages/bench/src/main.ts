@@ -37,7 +37,7 @@ const ratio = (r: { ratio: number; low: number; high: number }): string => `${r.
 const child = { samples: Number(values.samples), minSampleMs: Number(values["min-sample-ms"]), warmupMs: Number(values["warmup-ms"]) };
 
 // The gate of the text cost has its own run of 4 arms. It starts first, so a fault of it stops the bench after one minute.
-const { runs } = JSON.parse(readFileSync(new URL("../text-cost.json", import.meta.url), "utf8")) as { runs: readonly CostRun[] };
+const { runs } = JSON.parse(readFileSync(new URL("./text-cost/runs.json", import.meta.url), "utf8")) as { runs: readonly CostRun[] };
 const textRun = await runTextCost(child);
 const textCost = readTextCost(textRun.processes, costLimit(runs));
 
@@ -107,7 +107,7 @@ writeGateLine(
   gateLine(textCost.cases, {
     title: costTitle,
     enforced: textCost.gate.outcome === "block",
-    reason: textCost.limit === null ? `the limit needs 5 runs in CI, and ${runs.length} are in text-cost.json. This run has the bound ${textCost.texts.bound.toFixed(4)}` : textCost.gate.reason,
+    reason: textCost.limit === null ? `the limit needs 5 runs in CI, and ${runs.length} are in text-cost/runs.json. This run has the bound ${textCost.texts.bound.toFixed(4)}` : textCost.gate.reason,
     models: jobModels([{ cpu: textRun.environment.cpu }]),
   }),
 );
