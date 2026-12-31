@@ -60,7 +60,7 @@ jobs:
       - id: runs
         run: echo "list=[$(seq -s, 1 "$RUNS")]" >> "$GITHUB_OUTPUT"
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+        uses: mark1russell7/template/.github/actions/changes@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
         with:
           paths: |
             packages/corpus/src/**
@@ -70,7 +70,7 @@ jobs:
             pinned.json
             .github/workflows/bench.yml
       - id: weight
-        uses: mark1russell7/template/.github/actions/changes@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+        uses: mark1russell7/template/.github/actions/changes@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
         with:
           paths: |
             packages/typeset/src/**
@@ -100,12 +100,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
       # A fixture of the measurer cases, not a part of the harness: the pinned fonts, with the SHA-256 of each file
       - name: Fetch the pinned fonts
         run: node packages/widths/src/fetch.ts "$RUNNER_TEMP/fonts"
@@ -134,12 +134,12 @@ jobs:
           persist-credentials: false
           fetch-tags: true
           fetch-depth: 0
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
-      - uses: mark1russell7/template/.github/actions/pnpm-install@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/pnpm-install@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
       - name: Compare the weight of each entry with the last release
         run: pnpm weight --out "$GITHUB_WORKSPACE/weight-record.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -156,7 +156,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - uses: mark1russell7/template/.github/actions/gate-summary@638388e7584fef9d643a876bc618c4c6cea918f3 # main
+      - uses: mark1russell7/template/.github/actions/gate-summary@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
         with:
           needs: ${{ toJSON(needs) }}
           # The job weight skips only when its filter finds no weighed file. Then no entry changed, so the skip is no read of a change.
