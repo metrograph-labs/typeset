@@ -10,6 +10,7 @@ This package measures text and breaks it into lines. Each area has its own subpa
 | `@mark1russell7/typeset/hyphen/en-us`, `/de`, `/fr` | The hyphen patterns of one language, for the hook `hyphenate`. |
 | `@mark1russell7/typeset/label` | `layoutText`: the lines, the widths and the box of a label, with a measurer and two caches. |
 | `@mark1russell7/typeset/measurer` | `fontAdvance`: the advance function of a layout engine, from the font files of the host. |
+| `@mark1russell7/typeset/structure` | The type `Text` as a type library: its domain, its codec, its join, its order, its length and its width. |
 | `@mark1russell7/typeset/text` | The `Text` rope: a text with its width, and edits that measure only the changed parts. |
 | `@mark1russell7/typeset/web-fonts` | The wait of a page for its web fonts, before it measures a text. |
 
@@ -70,6 +71,31 @@ console.log(edited.toString(), edited.width);
 - The width is exact when the width function obeys the separator law: `width(p + s + q) = width(p + s) + width(s + q) - width(s)`.
 - The separator `s` is a space or a tab. The option `separators` changes the set.
 - The font model of `./fonts` obeys the law for its shaping `dom` and `canvas`, with the sum `exact`.
+- `Text.from` keeps the string and makes no tree. The first operation that needs parts makes the tree: an edit, a slice or `chunks`.
+- Thus a short text that a program only reads costs almost the same as its string.
+- The first read of `width` measures the text. If the font changes between `Text.from` and that read, the text has the width of the new font.
+- `canConcat(other)` gives `true` if the two texts have the same width function and options. `concat` throws for other texts.
+
+## The structure of a text
+
+The entry `./structure` gives the type `Text` as plain data, in the form of `@mark1russell7/structures/catalog`. A check of that package reads `TYPES`.
+
+```ts
+import { textStructures } from "@mark1russell7/typeset/structure";
+import { Text } from "@mark1russell7/typeset/text";
+
+const widthOf = (text: string): number => 8 * text.length;
+const { join } = textStructures("MONO_8", widthOf);
+const label = join.op.apply(Text.from("The quick ", widthOf), Text.from("brown fox", widthOf));
+console.log(label.toString(), label.width);
+```
+
+- The join of two texts is associative, and the empty text is its identity.
+- The length of a join is always the sum of the two lengths.
+- The width of a join is `width(a) + width(b) + seam`, with `seam = width(t + h) - width(t) - width(h)`.
+- Here `t` is the text of `a` from its last separator, and `h` is the text of `b` through its first separator.
+- The width is a sum at a join only when its seam is 0. Kerning or a ligature across the join gives another seam.
+- For example, a font with a ligature for `fi` can give `f` and `i` 8 px each, and `fi` 12 px. Then the seam is -4 px.
 
 ## The layout of a label
 

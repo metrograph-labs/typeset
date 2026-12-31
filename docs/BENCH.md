@@ -79,6 +79,24 @@ The run [41446214122](https://github.com/metrograph-labs/typeset/actions/runs/41
 - Do not compare the times of two jobs. The runners have different CPU models.
 - The values 0.017 and 0.012 are figures for a plan: they tell how many jobs a claim needs. They are not the gate.
 
+## The cost of a short text
+
+A label of one word is a short text. It costs almost the same as a plain string, because `Text.from` makes no tree. The gate `text-cost` holds this.
+
+- The gate has its own run before the other arms, with 4 arms and 24 rounds. Thus it adds no arm to the order of the bench.
+- Each arm draws the same 2,000 labels of one word: it reads the string and the width, and it calls `layoutText`.
+- `text.strings` has plain strings, and `text.strings#aa` is its second arm. Their ratio is the noise of the run.
+- `text.texts` makes a `Text` for each label. The gate reads the ratio of this arm over `text.strings`.
+- `text.trees` also makes the tree of each text. This arm has the fault that the gate must see.
+- The gate blocks when the ratio of `text.texts` is above the limit, also after the noise of the run.
+- The gate gives "no read" when `text.trees` does not go above the limit, because such a run cannot see the fault.
+
+The limit comes from CI, never from a development machine:
+
+- `packages/bench/text-cost.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
+- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate only reports.
+- To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
+
 ## The bias of an order that does not reverse (T11)
 
 - The run 42402596103 had 6 rounds for 10 arms, so the order did not reverse. Its A/A was 1.0253 [1.0036, 1.0419]. That is a bias of the order.
@@ -164,15 +182,15 @@ The run [44233779076](https://github.com/metrograph-labs/typeset/actions/runs/44
 
 A gate that cannot read a case gives a GitHub warning on its check line. The job log alone is not sufficient, because the check stays green.
 
-- The bench has no limit, so each run gives the warning "no read" with its arms, its rounds and its CPU.
+- The arms of `cases/index.ts` have no limit, so each run gives the warning "no read" with its arms, its rounds and its CPU.
 - The fonts scorer gives a warning for each outcome that has no file or no value of an arm. A missing value shows as `NaN`.
 - The weight gate gives a warning when its limit is `null`.
 - A warning changes no verdict. The exit code of each gate does not change.
 
-A pass gives no check line, so four gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others` and `fonts-bidi-probe`.
+A pass gives no check line, so five gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others`, `fonts-bidi-probe` and `text-cost`.
 
 - A case has its value and its limit when the gate has them. A case with no read has no value.
-- The bench and the gate of the font stacks write no record.
+- The arms of `cases/index.ts` and the gate of the font stacks write no record.
 - With no `GATE_RECORD_DIR`, a gate writes no file.
 
 ## The change to the rigor homes (T9)

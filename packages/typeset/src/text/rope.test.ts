@@ -182,6 +182,8 @@ describe("the Text rope", () => {
       const flat = wordText(length);
       const { counter, measure } = counted(fakeWidth);
       const text = Text.from(flat, measure);
+      // The first operation makes the tree and measures each leaf. The limit is for an edit of a tree
+      text.chunks();
       const limit = 8 * Math.log2(flat.length) + 16;
       for (const at of [0, 1, flat.length >> 2, flat.length >> 1, flat.length - 1, flat.length]) {
         Text.from("", measure);

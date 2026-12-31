@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/bench.yml b/.github/workflows/bench.yml
+index 0920d5d..ea6d7f9 100644
+--- a/.github/workflows/bench.yml
++++ b/.github/workflows/bench.yml
+@@ -1,6 +1,7 @@
+ # The bench of typeset (docs/BENCH.md). Each round starts one fresh process for each arm, and the order
+ # of the arms turns each round. The A/A pair gives the noise floor. The raw records are the artifact bench-records.
+-# The bench has no limit yet: a limit comes from 5 runs or more of workflow_dispatch (the rule limit-from-runs).
++# The gate text-cost gets its limit from packages/bench/text-cost.json. The other arms have no limit yet: a limit comes
++# from 5 runs or more of workflow_dispatch (the rule limit-from-runs).
+ # The job weight has a limit: its bytes do not depend on the runner, so one measure gives it (docs/BENCH.md).
+ name: Bench
+ 
+@@ -13,6 +14,7 @@ on:
+       - "packages/typeset/src/**"
+       - "packages/widths/src/**"
+       - "packages/bench/src/**"
++      - "packages/bench/text-cost.json"
+       - "packages/bench/weight.json"
+       - "packages/typeset/package.json"
+       - "pinned.json"
+@@ -67,6 +69,7 @@ jobs:
+             packages/typeset/src/**
+             packages/widths/src/**
+             packages/bench/src/**
++            packages/bench/text-cost.json
+             pinned.json
+             .github/workflows/bench.yml
+       - id: weight
