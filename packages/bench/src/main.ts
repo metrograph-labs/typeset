@@ -69,7 +69,7 @@ const span = (c: { ratio: number; floor: number; bound: number }): string => `${
 const costLines = [
   `2,000 labels as Text over plain strings: ${span(textCost.texts)}, limit ${textCost.limit ?? `none, it needs 5 runs in CI and ${runs.length} are in text-cost/runs.json`}`,
   `2,000 labels as Text with a tree over plain strings: ${span(textCost.trees)}`,
-  `2,000 labels as Text over Text with a tree: ${span(textCost.gain)}, limit 1`,
+  `The middle of the plain strings and the Text with a tree: ${textCost.middle.toFixed(4)}. It is the limit of this run`,
   `The gate of the text cost: ${textCost.gate.outcome}. ${textCost.gate.reason}`,
 ];
 for (const line of costLines) console.log(line);
@@ -103,7 +103,7 @@ writeGateLine(
   }),
 );
 
-// The gate of the text cost. A block fails the bench, also when the texts have no limit from runs: a text must be faster than a text with a tree.
+// The gate of the text cost. A block fails the bench, also with no limit from runs: a text must be nearer to a string than to a text with a tree.
 const costTitle = "Cost of 2,000 short texts";
 writeGateLine(
   gateLine(textCost.cases, {

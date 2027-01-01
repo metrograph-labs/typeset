@@ -54,7 +54,7 @@ interface Context {
   readonly chunk: number;
   readonly spec: SummarySpec<string, Summary>;
   /** The widths of the short windows. An edit gives the tree new paths, and most windows on these paths do not change. */
-  readonly windows: Map<string, number>;
+  windows: Map<string, number>;
 }
 
 /** The largest count of windows in the memory of a context. */
@@ -201,12 +201,17 @@ export class Text {
     return new Text(context, text);
   }
 
-  /** This function gives the tree. The first call makes it from the string. With `keep`, it does not clear the memory of the windows. */
+  /** This function gives the tree. The first call makes it from the string. With `keep`, the memory of the windows stays for the tree of a join. */
   #tree(keep = false): SummaryTreeRecord<string, Summary> {
     if (typeof this.#body !== "string") return this.#body;
     // A new tree measures again: other texts can have windows of a font that changed after `Text.from`
-    if (!keep) forgetWindows(this.#context);
-    return (this.#body = Tree.of(this.#context.spec, chunksOf(this.#context, this.#body)));
+    const context = this.#context;
+    const kept = context.windows;
+    if (keep) context.windows = new Map();
+    else forgetWindows(context);
+    this.#body = Tree.of(context.spec, chunksOf(context, this.#body));
+    if (keep) context.windows = kept;
+    return this.#body;
   }
 
   /** This function gives the string when the text has no tree and is not longer than one leaf. */

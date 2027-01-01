@@ -1,5 +1,5 @@
 {
   "schema": 1,
-  "rule": "The limit is the worst bound of the runs plus the spread of the bounds (costLimit). With fewer than 5 runs in CI, there is no limit, and the gate reads only the claim against the texts with a tree.",
+  "rule": "The limit is the worst bound of the runs plus the spread of the bounds (costLimit). With fewer than 5 runs in CI, there is no limit, and the gate reads only the claim against the middle of the run.",
   "runs": []
 }

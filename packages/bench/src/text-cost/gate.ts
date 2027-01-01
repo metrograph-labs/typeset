@@ -2,7 +2,8 @@
  * The gate of the cost of a short text: the time to draw 2,000 labels that are a `Text`, over the time with plain strings.
  * It has its own small run of 4 arms, so it adds approximately one minute to the bench and no arm to its order.
  *
- * The gate has two claims. The first claim needs no limit: a `Text` is faster than a `Text` with a tree in the same run.
+ * The gate has two claims. The first claim is that the cost of a `Text` is nearer to a string than to a `Text` with a tree.
+ * Its limit is the geometric middle of the two in the same run.
  * The second claim has a limit from the runs in `runs.json` of this folder. With fewer than 5 runs, the gate reads only
  * the first claim. `docs/BENCH.md` tells the rule.
  */
@@ -59,37 +60,37 @@ export interface TextCost {
   readonly texts: CaseLimit;
   /** The ratio of the texts with a tree over the strings. */
   readonly trees: CaseLimit;
-  /** The ratio of the texts over the texts with a tree. */
-  readonly gain: CaseLimit;
+  /** The geometric middle of the strings and the texts with a tree, as a ratio over the strings. It is the limit of the first claim. */
+  readonly middle: number;
   readonly gate: Gate;
   readonly cases: readonly GateRecordCase[];
 }
 
 /**
  * This function reads the times of one run.
- * - The gate is a block when the texts are not faster than the texts with a tree, after the noise of the two equal arms.
- * - With a limit, the gate is also a block when the ratio of the texts over the strings is above the limit.
+ * - The gate is a block when the ratio of the texts over the strings is above the middle. The noise of the two equal arms widens the ratio.
+ * - With a limit from runs, the gate is also a block when this ratio is above that limit.
  * - The gate is a no read when the arm with the trees is not slower than the strings, or not above the limit. Such a run cannot see the fault.
  */
 export function readTextCost(processes: readonly ArmProcess[], limit: number | null): TextCost {
   const aa = pairsOf(processes, "text.strings", "text.strings#aa");
   // The interval and the bound do not depend on the limit, so a gate with no limit has them too
-  const read = (from: string, arm: string, most: number) => limitVerdict(pairsOf(processes, from, arm), aa, { limit: most, aaFrom: "rounds" });
-  const texts = read("text.strings", "text.texts", limit ?? 1);
-  const trees = read("text.strings", "text.trees", limit ?? 1);
-  const gain = read("text.trees", "text.texts", 1);
-  const [text, tree, gained] = [texts.cases[0]!, trees.cases[0]!, gain.cases[0]!];
+  const read = (arm: string, most: number) => limitVerdict(pairsOf(processes, "text.strings", arm), aa, { limit: most, aaFrom: "rounds" });
+  const texts = read("text.texts", limit ?? 1);
+  const trees = read("text.trees", limit ?? 1);
+  const [text, tree] = [texts.cases[0]!, trees.cases[0]!];
+  const middle = Math.sqrt(tree.ratio);
+  const near = read("text.texts", middle);
   // A case with no read has no value in the record
   const row = (id: string, verdict: typeof texts, outcome: CaseLimit["outcome"]): GateRecordCase =>
     outcome === "cannot decide" ? { case: id, outcome } : { ...limitRecordCases(verdict)[0]!, case: id, outcome };
   // The run sees the fault when the arm with the trees goes above the limit, or above the strings with no limit
-  const missed = tree.outcome === "beyond" ? "beyond" : "cannot decide";
   const cases = [
-    row("text.texts/text.trees", gain, gained.outcome === "within" ? "within" : missed),
+    row("text.texts/middle", near, tree.outcome === "beyond" ? near.cases[0]!.outcome : "cannot decide"),
     ...(limit === null ? [] : [row("text.texts", texts, text.outcome)]),
     ...(limit !== null && tree.outcome !== "beyond" ? [row("text.trees", trees, "cannot decide")] : []),
   ];
-  return { limit, texts: text, trees: tree, gain: gained, gate: gateOf(cases.map(({ case: id, outcome }) => ({ case: id, outcome: outcome as CaseLimit["outcome"] }))), cases };
+  return { limit, texts: text, trees: tree, middle, gate: gateOf(cases.map(({ case: id, outcome }) => ({ case: id, outcome: outcome as CaseLimit["outcome"] }))), cases };
 }
 
 /** This function starts the run of the gate: a fresh process for each arm and each round. */

@@ -88,15 +88,16 @@ A label of one word is a short text. `Text.from` makes no tree for it, so its co
 - `text.strings` has plain strings, and `text.strings#aa` is its second arm. Their ratio is the noise of the run.
 - `text.texts` makes a `Text` for each label. The gate reads the ratio of this arm over `text.strings`.
 - `text.trees` also makes the tree of each text. This arm has the fault that the gate must see.
-- The gate blocks when `text.texts` is not faster than `text.trees`, after the noise of the run. This claim needs no limit from runs.
-- With a limit, the gate also blocks when the ratio of `text.texts` over `text.strings` is above the limit.
+- The gate reads the ratio of `text.texts` over `text.strings`, and the noise of the run widens its interval.
+- The gate blocks when this ratio is above the middle of the run: the square root of the ratio of `text.trees` over `text.strings`. Thus a text stays nearer to a string than to a text with a tree. This claim needs no limit from runs.
+- With a limit from runs, the gate also blocks when the ratio is above that limit.
 - The gate gives "no read" when the run cannot see the fault: `text.trees` is not slower than the strings, or not above the limit.
 
-The limit of the ratio over the strings comes from CI, never from a development machine:
+The limit from runs comes from CI, never from a development machine:
 
 - `packages/bench/src/text-cost/runs.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
-- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate has only the claim against `text.trees`.
-- Until then, a slower text that stays faster than a text with a tree goes through the gate. The bench prints its ratio.
+- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate has only the claim against the middle.
+- Until then, a slower text below the middle goes through the gate. The bench prints its ratio. In the two runs below, the middle is 1.35 and 1.33.
 - The count of nodes in `lazy.test.ts` of typeset also holds the lazy tree. It fails when `Text.from` makes a tree.
 - To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
 - No workflow keeps the gate record `text-cost` yet. The patch `notes/text-cost-record.patch` has that change, and it is not applied.

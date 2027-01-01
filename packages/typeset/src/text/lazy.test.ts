@@ -120,6 +120,17 @@ describe("a text with no tree is equal to a text with its tree", () => {
     expect(callsOf((label, width) => Text.from(label, width))).toBeLessThanOrEqual(eager);
   });
 
+  it("a join after a font loads gives the added text the widths of the new font only", () => {
+    let scale = 1;
+    const width = (text: string): number => scale * text.length;
+    const word = "internationalization office ";
+    const [old, added] = [Text.from(word, width, { chunk: 16 }), Text.from(word, width, { chunk: 16 })];
+    expect(old.width).toBe(word.length);
+    scale = 2;
+    old.concat(added);
+    expect(added.width).toBe(2 * word.length);
+  });
+
   it("measures again after a font loads, also when a text of the old font is in the memory", () => {
     let scale = 1;
     const width = (text: string): number => scale * text.length;
