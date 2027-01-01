@@ -97,10 +97,10 @@ The limit from runs comes from CI, never from a development machine:
 
 - `packages/bench/src/text-cost/runs.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
 - The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate has only the claim against the middle.
-- Until then, a slower text below the middle goes through the gate. The bench prints its ratio. In the two runs below, the middle is 1.35 and 1.33.
+- Until then, a slower text below the middle goes through the gate. The arm `text.trees` also calls `Text.from`, so a slower `Text.from` also raises the middle. The bench prints its ratio. In the two runs below, the middle is 1.35 and 1.33.
 - The count of nodes in `lazy.test.ts` of typeset also holds the lazy tree. It fails when `Text.from` makes a tree.
 - To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
-- No workflow keeps the gate record `text-cost` yet. The patch `notes/text-cost-record.patch` has that change, and it is not applied.
+- No workflow keeps the gate record `text-cost` yet. A run that blocks also loses its raw times, because its upload does not start. The patch `notes/text-cost-record.patch` has both changes, and it is not applied.
 - The gate does not measure the draw of an application. An application that puts a `Text` in its labels measures its own draw time.
 
 Two runs in CI have a read. A limit needs 5 runs, so they give none. In each run, the interval of `text.trees` is fully above the interval of `text.texts`.
