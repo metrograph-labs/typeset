@@ -72,7 +72,7 @@ console.log(edited.toString(), edited.width);
 - The separator `s` is a space or a tab. The option `separators` changes the set.
 - The font model of `./fonts` obeys the law for its shaping `dom` and `canvas`, with the sum `exact`.
 - `Text.from` keeps the string and makes no tree. The first operation that needs parts makes the tree: an edit, a slice or `chunks`.
-- Thus a short text that a program only reads has no cost of a tree. In one CI run, 2,000 labels took 1.06 times the time of plain strings. With a tree they took 1.83 times.
+- Thus a short text that a program only reads has no cost of a tree. In two CI runs, 2,000 labels took 1.06 and 1.02 times the time of plain strings. With a tree they took 1.83 and 1.78 times.
 - The first read of `width` measures the text. If the font changes between `Text.from` and that read, the text has the width of the new font.
 - `canConcat(other)` gives `true` if the two texts have the same width function and options. `concat` throws for other texts.
 

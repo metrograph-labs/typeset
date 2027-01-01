@@ -15,7 +15,7 @@ index 0920d5d..4188b98 100644
        # A fixture of the measurer cases, not a part of the harness: the pinned fonts, with the SHA-256 of each file
        - name: Fetch the pinned fonts
          run: node packages/widths/src/fetch.ts "$RUNNER_TEMP/fonts"
-+      - uses: mark1russell7/template/.github/actions/gate-record@39524e6593c93fe07035ed2f18caebf990a02a5d # main
++      - uses: mark1russell7/template/.github/actions/gate-record@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
 +        with:
 +          mode: start
        - name: Run the bench
@@ -24,7 +24,7 @@ index 0920d5d..4188b98 100644
            TYPESET_FONTS: ${{ runner.temp }}/fonts
          run: pnpm bench ${ROUNDS:+--rounds "$ROUNDS"} ${ARMS:+--arms "$ARMS"} --out "$GITHUB_WORKSPACE/bench-records.json" --label "$PREDICTION"
 +      # A gate that blocks also keeps its record.
-+      - uses: mark1russell7/template/.github/actions/gate-record@39524e6593c93fe07035ed2f18caebf990a02a5d # main
++      - uses: mark1russell7/template/.github/actions/gate-record@ca945514a1cbabebc74d5382ae0dcc376ce54aee # main
 +        if: always()
 +        with:
 +          mode: upload

@@ -1,6 +1,8 @@
 import { random, seedOf } from "@mark1russell7/rigor-generators";
+import { assertPackage, checkClaims, checkPackage, LAWS, type AnyLaw, type LawName, type TypeForm } from "@mark1russell7/structures/catalog";
 import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
+import packageJson from "../package.json" with { type: "json" };
 import * as entry from "./structure.ts";
 import { COUNT_ADD, SHAPED_WIDTH, TEXT_JOIN, TEXT_JSON, TEXT_LENGTH, TEXT_ORDER, TEXT_WIDTH, TEXTS, textStructures, TYPES } from "./structure.ts";
 import { Text } from "./text.ts";
@@ -8,64 +10,18 @@ import { Text } from "./text.ts";
 /** A structure of the entry as the tests read it: the fields of each level, with no type of their values. */
 type Structure = Readonly<Record<string, any>>;
 
-/** One law: the count of its arguments, and the test of one tuple of values. */
-interface Law {
-  readonly arity: number;
-  readonly holds: (s: Structure, ...values: any[]) => boolean;
-}
+/** The options of each law test. The runner makes the seed of a law from this seed, the name of the structure and the name of the law. */
+const OPTIONS = { seed: seedOf("typeset/structure"), samples: 400 };
 
-const same = (s: Structure, a: unknown, b: unknown): boolean => s["carrier"].equals(a, b);
-const inTarget = (s: Structure, a: unknown, b: unknown): boolean => s["target"].carrier.equals(a, b);
-
-/** The laws that the entry claims, by the name of the claim. A claim with no line here fails a test. */
-const LAWS: Readonly<Record<string, Law>> = {
-  closed: { arity: 2, holds: (s, a, b) => s["carrier"].contains(s["op"].apply(a, b)) },
-  associative: { arity: 3, holds: (s, a, b, c) => same(s, s["op"].apply(s["op"].apply(a, b), c), s["op"].apply(a, s["op"].apply(b, c))) },
-  commutative: { arity: 2, holds: (s, a, b) => same(s, s["op"].apply(a, b), s["op"].apply(b, a)) },
-  leftIdentity: { arity: 1, holds: (s, a) => same(s, s["op"].apply(s["identity"].value, a), a) },
-  rightIdentity: { arity: 1, holds: (s, a) => same(s, s["op"].apply(a, s["identity"].value), a) },
-  reflexive: { arity: 1, holds: (s, a) => s["leq"].apply(a, a) },
-  antisymmetric: { arity: 2, holds: (s, a, b) => !(s["leq"].apply(a, b) && s["leq"].apply(b, a)) || same(s, a, b) },
-  transitive: { arity: 3, holds: (s, a, b, c) => !(s["leq"].apply(a, b) && s["leq"].apply(b, c)) || s["leq"].apply(a, c) },
-  total: { arity: 2, holds: (s, a, b) => s["leq"].apply(a, b) || s["leq"].apply(b, a) },
-  encodesToJson: { arity: 1, holds: (s, a) => JSON.parse(JSON.stringify(s["encode"].apply(a))) === s["encode"].apply(a) },
-  decodesBack: {
-    arity: 1,
-    holds: (s, a) => {
-      const back = s["decode"].apply(JSON.parse(JSON.stringify(s["encode"].apply(a))));
-      return back.tag === "ok" && same(s, back.value, a);
-    },
-  },
-  refusesForeign: { arity: 0, holds: (s) => s["foreign"].length > 0 && s["foreign"].every((value: unknown) => s["decode"].apply(value).tag === "err") },
-  mapClosed: { arity: 1, holds: (s, a) => s["target"].carrier.contains(s["map"].apply(a)) },
-  keepsOperations: { arity: 2, holds: (s, a, b) => inTarget(s, s["map"].apply(s["source"].op.apply(a, b)), s["target"].op.apply(s["map"].apply(a), s["map"].apply(b))) },
-  keepsIdentities: { arity: 0, holds: (s) => inTarget(s, s["map"].apply(s["source"].identity.value), s["target"].identity.value) },
-};
-
-const lawOf = (name: string): Law => {
-  const law = LAWS[name];
-  if (law === undefined) throw new Error(`the claim ${name} has no law in this test`);
-  return law;
-};
-
-/** This function gives the claimed laws of a structure that fail on random values. The seed comes from the names. */
-async function failuresOf(structure: Structure): Promise<string[]> {
-  // The domain draws each value, so the values are the same values that a check of the entry reads
-  const value = fc.integer({ min: 0, max: 2 ** 31 - 1 }).map((seed) => structure["carrier"].sample(random(seed)));
-  const failed: string[] = [];
-  for (const name of Object.keys(structure["claims"])) {
-    const { arity, holds } = lawOf(name);
-    const property = fc.property(fc.array(value, { minLength: arity, maxLength: arity }), (values) => holds(structure, ...values));
-    try {
-      await fc.assert(property, { seed: seedOf(`structure/${structure["name"]}/${name}`), numRuns: 400 });
-    } catch {
-      failed.push(name);
-    }
-  }
-  return failed;
-}
+/** This function gives the claimed laws of a structure that fail on random values. Its parts have their own rows. */
+const failuresOf = (structure: Structure): string[] =>
+  checkClaims(structure as never, OPTIONS)
+    .filter(({ path, failure }) => path === structure["name"] && failure !== null)
+    .map(({ law }) => law);
 
 const structures: readonly Structure[] = [...TYPES.flatMap((type) => [...type.codecs, ...type.structures, ...type.maps]), COUNT_ADD];
+
+const MANIFEST = { name: packageJson.name, exports: packageJson.exports };
 
 const text = (value: string): Text => {
   const read = TEXT_JSON.decode.apply(value);
@@ -81,9 +37,24 @@ describe("the entry /structure", () => {
     expect(TYPES.map(({ name }) => name)).toEqual(["Text"]);
   });
 
-  it.each(structures.map((structure) => ({ name: structure["name"] as string, structure })))("each claim of $name holds on random values", async ({ structure }) => {
-    expect(Object.keys(structure["claims"]).length).toBeGreaterThan(0);
-    expect(await failuresOf(structure)).toEqual([]);
+  it.each(structures.map((structure) => ({ name: structure["name"] as string, structure })))("each claim of $name holds on random values", ({ structure }) => {
+    const reports = checkClaims(structure as never, OPTIONS);
+    // The runner reads each claim of the structure. A claim with no case is not a pass
+    expect(reports.filter(({ path }) => path === structure["name"]).map(({ law }) => law).sort()).toEqual(Object.keys(structure["claims"]).sort());
+    expect(reports.filter(({ cases, failure }) => cases === 0 || failure !== null)).toEqual([]);
+  });
+
+  it("the check of a type library finds no problem in the package", () => {
+    // The compiler checks the form too: each entry of the list is a `TypeForm`
+    const types: readonly TypeForm<any>[] = TYPES;
+    const report = checkPackage(MANIFEST, entry, OPTIONS);
+    expect(() => assertPackage(report)).not.toThrow();
+    expect(new Set(report.reports.map(({ path }) => path.split("/")[0]))).toEqual(new Set(types.flatMap((type) => [type.name, ...[...type.codecs, ...type.structures, ...type.maps].map(({ name }) => name)])));
+  });
+
+  it("the check of a type library finds a wrong join in the package", () => {
+    const wrong = TYPES.map((type) => ({ ...type, structures: type.structures.map((s) => (s.level === "monoid" ? { ...s, op: { ...s.op, apply: (a: Text) => a } } : s)) }));
+    expect(checkPackage(MANIFEST, { TYPES: wrong }, OPTIONS).problems).toContainEqual(expect.stringMatching(/leftIdentity.* fails \(seed /u));
   });
 
   it("each sample is a member of the domain, and two samples have the same text only when they are equal", async () => {
@@ -107,8 +78,10 @@ describe("the entry /structure", () => {
     const refuted = structures.flatMap((structure) => ((structure["refuted"] ?? []) as readonly { law: string; arguments: readonly unknown[] }[]).map((line) => ({ structure, ...line })));
     expect(refuted.map(({ law }) => law)).toEqual(["commutative", "keepsOperations"]);
     for (const { structure, law, arguments: values } of refuted) {
-      expect(values).toHaveLength(lawOf(law).arity);
-      expect(lawOf(law).holds(structure, ...values), law).toBe(false);
+      const { arity, check }: AnyLaw = LAWS[law as LawName];
+      expect(values).toHaveLength(arity);
+      // The runner reads a throw as a failed law. This direct call lets a throw fail the test
+      expect(check(structure as never, values as never), law).toBe(false);
     }
   });
 
@@ -143,9 +116,9 @@ describe("a wrong operation fails a law", () => {
     { name: "an encoder that gives the text object", structure: TEXT_JSON, field: "encode", apply: (a: Text) => a, laws: ["encodesToJson", "decodesBack"] },
   ];
 
-  it.each(wrongs)("$name fails $laws", async ({ structure, field, apply, laws }) => {
+  it.each(wrongs)("$name fails $laws", ({ structure, field, apply, laws }) => {
     const wrong = apply === undefined ? structure : { ...structure, [field]: { ...structure[field], apply } };
-    expect(await failuresOf(wrong)).toEqual(expect.arrayContaining([...laws]));
+    expect(failuresOf(wrong)).toEqual(expect.arrayContaining([...laws]));
   });
 
   it("each claimed law of the texts fails for one of them", () => {

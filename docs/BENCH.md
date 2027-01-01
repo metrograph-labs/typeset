@@ -100,12 +100,12 @@ The limit comes from CI, never from a development machine:
 - No workflow keeps the gate record `text-cost` yet. The patch `notes/text-cost-record.patch` has that change, and it is not applied.
 - The gate does not measure the draw of an application. An application that puts a `Text` in its labels measures its own draw time.
 
-The first run in CI is the job 164296554643 of the run 53058210918, on an AMD EPYC 9V45. It is one run, so it gives no limit.
+Two runs in CI have a read. A limit needs 5 runs, so they give none. In each run, the interval of `text.trees` is fully above the interval of `text.texts`.
 
-| Arm over `text.strings` | Ratio | Interval |
-|---|---|---|
-| `text.texts` | 1.0594 | 0.9871 to 1.1125 |
-| `text.trees` | 1.8299 | 1.7297 to 1.9416 |
+| Run | Job | CPU | `text.texts` over `text.strings` | `text.trees` over `text.strings` |
+|---|---|---|---|---|
+| 53058210918 | 164296554643 | AMD EPYC 9V45 | 1.0594 (0.9871 to 1.1125) | 1.8299 (1.7297 to 1.9416) |
+| 53062593608 | 164310971250 | Intel Xeon Platinum 8370C | 1.0195 (0.9247 to 1.1332) | 1.7757 (1.6187 to 1.9369) |
 
 ## The bias of an order that does not reverse (T11)
 
