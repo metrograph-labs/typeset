@@ -81,7 +81,7 @@ The run [41446214122](https://github.com/metrograph-labs/typeset/actions/runs/41
 
 ## The cost of a short text
 
-A label of one word is a short text. It costs almost the same as a plain string, because `Text.from` makes no tree. The gate `text-cost` reads this cost. It blocks nothing until it has a limit.
+A label of one word is a short text. `Text.from` makes no tree for it, so its cost is near the cost of a plain string. The gate `text-cost` reads this cost. It blocks nothing until it has a limit.
 
 - The gate has its own run before the other arms, with 4 arms and 24 rounds. Thus it adds no arm to the order of the bench.
 - Each arm draws the same 2,000 labels of one word: it reads the string and the width, and it calls `layoutText`.
@@ -97,7 +97,15 @@ The limit comes from CI, never from a development machine:
 - The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate only reports, and its check line is a warning.
 - Until then, the count of nodes in `lazy.test.ts` of typeset holds the lazy tree. It fails when `Text.from` makes a tree.
 - To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
-- The patch `notes/text-cost-record.patch` keeps the gate record of each bench job as an artifact.
+- No workflow keeps the gate record `text-cost` yet. The patch `notes/text-cost-record.patch` has that change, and it is not applied.
+- The gate does not measure the draw of an application. An application that puts a `Text` in its labels measures its own draw time.
+
+The first run in CI is the job 164296554643 of the run 53058210918, on an AMD EPYC 9V45. It is one run, so it gives no limit.
+
+| Arm over `text.strings` | Ratio | Interval |
+|---|---|---|
+| `text.texts` | 1.0594 | 0.9871 to 1.1125 |
+| `text.trees` | 1.8299 | 1.7297 to 1.9416 |
 
 ## The bias of an order that does not reverse (T11)
 
