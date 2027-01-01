@@ -135,9 +135,8 @@ export function contextOf(width: WidthOf, separators: string, chunk: number): Co
     const code = separators.charCodeAt(i);
     if (code >= 0xd800 && code <= 0xdfff) throw new RangeError("a separator is one UTF-16 code unit, not a half of a surrogate pair");
   }
-  const monoid: Monoid<Summary> = { empty: noText, combine: (left, right) => combine(context, left, right) };
   const spec: SummarySpec<string, Summary> = {
-    monoid,
+    monoid: { empty: noText, combine: (left, right) => combine(context, left, right) } satisfies Monoid<Summary>,
     measure: (leaf) => summaryOfLeaf(context, leaf),
     merge: (left, right) => (left.length + right.length <= chunk ? left + right : undefined),
   };
