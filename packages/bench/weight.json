@@ -51,6 +51,12 @@
       "run": "local",
       "reason": "The entry has the layout of a label, moved from the entry /text of layout-contract. The limit was set before the code, from the 14916 bytes of that entry in its last release. The base is the first measure of weight-main.ts on a development machine, and the weight job of the pull request measures it again."
     },
+    "./structure": {
+      "limitGzipBytes": 4707,
+      "baseGzipBytes": 4664,
+      "run": "53062593608",
+      "reason": "The entry has the type Text in the form of a type library, and most of its bytes are the rope of ./text. It had no prediction, so the limit comes from its first CI measure, 4664 bytes at head e6509f0, as for T14. The rope then got 43 bytes: a join with a tree keeps the widths of the windows, so a loop of joins does not measure them again, and the added text gets new widths after a font loads. The line is a ratchet: a rise needs a PR that tells its reason."
+    },
     "./web-fonts": {
       "limitGzipBytes": 670,
       "baseGzipBytes": 670,

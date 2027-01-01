@@ -165,6 +165,29 @@ unicodeVersion: ./segmentation#unicodeVersion
 wordBreaks: ./segmentation#wordBreaks
 wordBreaksOf: ./segmentation#wordBreaksOf
 
+## ./structure (build/structure.d.ts): names
+
+COUNTS: ./structure#COUNTS
+COUNT_ADD: ./structure#COUNT_ADD
+Decoded: ./structure#Decoded
+Domain: ./structure#Domain
+Draw: ./structure#Draw
+Operation: ./structure#Operation
+SHAPED_WIDTH: ./structure#SHAPED_WIDTH
+TEXTS: ./structure#TEXTS
+TEXT_JOIN: ./structure#TEXT_JOIN
+TEXT_JSON: ./structure#TEXT_JSON
+TEXT_LENGTH: ./structure#TEXT_LENGTH
+TEXT_ORDER: ./structure#TEXT_ORDER
+TEXT_WIDTH: ./structure#TEXT_WIDTH
+TYPES: ./structure#TYPES
+TextCodec: ./structure#TextCodec
+TextJoin: ./structure#TextJoin
+TextLength: ./structure#TextLength
+TextOrder: ./structure#TextOrder
+TextStructures: ./structure#TextStructures
+textStructures: ./structure#textStructures
+
 ## ./text (build/text.d.ts): names
 
 Text: ./text#Text
@@ -756,6 +779,217 @@ export declare function wordBreaks(text: string): readonly number[];
 ### ./segmentation#wordBreaksOf
 export declare function wordBreaksOf(words: readonly string[]): readonly (readonly number[])[];
 
+### ./structure#COUNTS
+export declare const COUNTS: {
+  readonly name: "N";
+  readonly description: "the non-negative integers over bigint";
+  readonly exact: true;
+  readonly equals: (a: bigint, b: bigint) => boolean;
+  readonly contains: (a: bigint) => boolean;
+  readonly sample: (random: Draw) => bigint;
+  readonly show: (a: bigint) => string;
+};
+
+### ./structure#COUNT_ADD
+export declare const COUNT_ADD: {
+  readonly level: "monoid";
+  readonly name: "N (+)";
+  readonly carrier: typeof COUNTS;
+  readonly op: {
+    readonly name: "add";
+    readonly symbol: "+";
+    readonly arity: 2;
+    readonly apply: (a: bigint, b: bigint) => bigint;
+  };
+  readonly identity: {
+    readonly name: "zero";
+    readonly symbol: "0";
+    readonly arity: 0;
+    readonly value: 0n;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly commutative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+};
+
+### ./structure#Decoded
+export type Decoded<T> = {
+  readonly tag: "ok";
+  readonly value: T;
+} | {
+  readonly tag: "err";
+  readonly error: string;
+};
+
+### ./structure#Domain
+export interface Domain<T> {
+  readonly name: string;
+  readonly description: string;
+  readonly exact: true;
+  readonly equals: (a: T, b: T) => boolean;
+  readonly contains: (a: T) => boolean;
+  readonly sample: (random: Draw) => T;
+  readonly show: (a: T) => string;
+}
+
+### ./structure#Draw
+export interface Draw {
+  chance(p: number): boolean;
+  pick<T>(values: readonly T[]): T;
+  int(min: number, max: number): number;
+}
+
+### ./structure#Operation
+export interface Operation<Arity extends number, Apply> {
+  readonly name: string;
+  readonly symbol: string;
+  readonly arity: Arity;
+  readonly apply: Apply;
+}
+
+### ./structure#SHAPED_WIDTH
+export declare const SHAPED_WIDTH: {
+  readonly level: "structure-map";
+  readonly name: "texts with a ligature → width";
+  readonly carrier: Domain<Text>;
+  readonly source: TextJoin;
+  readonly target: typeof COUNT_ADD;
+  readonly map: typeof WIDTH;
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsIdentities: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "keepsOperations";
+    readonly arguments: readonly [Text, Text];
+    readonly note: "the ligature of \"f\" · \"i\" is 60 units narrower than the two letters";
+  }];
+};
+
+### ./structure#TEXTS
+export declare const TEXTS: Domain<Text>;
+
+### ./structure#TEXT_JOIN
+export declare const TEXT_JOIN: TextJoin;
+
+### ./structure#TEXT_JSON
+export declare const TEXT_JSON: TextCodec;
+
+### ./structure#TEXT_LENGTH
+export declare const TEXT_LENGTH: TextLength;
+
+### ./structure#TEXT_ORDER
+export declare const TEXT_ORDER: TextOrder;
+
+### ./structure#TEXT_WIDTH
+export declare const TEXT_WIDTH: {
+  readonly level: "homomorphism";
+  readonly name: "texts → width";
+  readonly carrier: Domain<Text>;
+  readonly source: TextJoin;
+  readonly target: typeof COUNT_ADD;
+  readonly map: typeof WIDTH;
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsOperations: true;
+    readonly keepsIdentities: true;
+  };
+};
+
+### ./structure#TYPES
+export declare const TYPES: readonly [{
+  readonly name: "Text";
+  readonly domain: Domain<Text>;
+  readonly codecs: readonly [TextCodec];
+  readonly structures: readonly [TextJoin, TextOrder];
+  readonly maps: readonly [TextLength, typeof TEXT_WIDTH, typeof SHAPED_WIDTH];
+}];
+
+### ./structure#TextCodec
+export interface TextCodec {
+  readonly level: "codec";
+  readonly name: string;
+  readonly carrier: Domain<Text>;
+  readonly encode: Operation<1, (a: Text) => string>;
+  readonly decode: Operation<1, (json: unknown) => Decoded<Text>>;
+  readonly foreign: readonly unknown[];
+  readonly claims: {
+    readonly encodesToJson: true;
+    readonly decodesBack: true;
+    readonly refusesForeign: true;
+  };
+}
+
+### ./structure#TextJoin
+export interface TextJoin {
+  readonly level: "monoid";
+  readonly name: string;
+  readonly carrier: Domain<Text>;
+  readonly op: Operation<2, (a: Text, b: Text) => Text>;
+  readonly identity: {
+    readonly name: string;
+    readonly symbol: string;
+    readonly arity: 0;
+    readonly value: Text;
+  };
+  readonly claims: {
+    readonly closed: true;
+    readonly associative: true;
+    readonly leftIdentity: true;
+    readonly rightIdentity: true;
+  };
+  readonly refuted: readonly [{
+    readonly law: "commutative";
+    readonly arguments: readonly [Text, Text];
+    readonly note: string;
+  }];
+}
+
+### ./structure#TextLength
+export interface TextLength {
+  readonly level: "homomorphism";
+  readonly name: string;
+  readonly carrier: Domain<Text>;
+  readonly source: TextJoin;
+  readonly target: typeof COUNT_ADD;
+  readonly map: Operation<1, (a: Text) => bigint>;
+  readonly claims: {
+    readonly mapClosed: true;
+    readonly keepsOperations: true;
+    readonly keepsIdentities: true;
+  };
+}
+
+### ./structure#TextOrder
+export interface TextOrder {
+  readonly level: "order";
+  readonly name: string;
+  readonly carrier: Domain<Text>;
+  readonly leq: Operation<2, (a: Text, b: Text) => boolean>;
+  readonly claims: {
+    readonly reflexive: true;
+    readonly antisymmetric: true;
+    readonly transitive: true;
+    readonly total: true;
+  };
+}
+
+### ./structure#TextStructures
+export interface TextStructures {
+  readonly domain: Domain<Text>;
+  readonly json: TextCodec;
+  readonly join: TextJoin;
+  readonly order: TextOrder;
+  readonly length: TextLength;
+}
+
+### ./structure#textStructures
+export declare function textStructures(name: string, width: WidthOf, options?: TextOptions): TextStructures;
+
 ### ./text#Text
 export declare class Text {
   private constructor();
@@ -767,6 +1001,7 @@ export declare class Text {
   chunks(): string[];
   slice(start: number, end?: number): Text;
   widthOf(start: number, end?: number): number;
+  canConcat(other: Text): boolean;
   concat(other: Text): Text;
   insert(at: number, text: string): Text;
   remove(start: number, end: number): Text;

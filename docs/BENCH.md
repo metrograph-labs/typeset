@@ -79,6 +79,37 @@ The run [41446214122](https://github.com/metrograph-labs/typeset/actions/runs/41
 - Do not compare the times of two jobs. The runners have different CPU models.
 - The values 0.017 and 0.012 are figures for a plan: they tell how many jobs a claim needs. They are not the gate.
 
+## The cost of a short text
+
+A label of one word is a short text. `Text.from` makes no tree for it, so its cost is near the cost of a plain string. The gate `text-cost` reads this cost.
+
+- The gate has its own run before the other arms, with 4 arms and 24 rounds. Thus it adds no arm to the order of the bench.
+- Each arm draws the same 2,000 labels of one word: it reads the string and the width, and it calls `layoutText`.
+- `text.strings` has plain strings, and `text.strings#aa` is its second arm. Their ratio is the noise of the run.
+- `text.texts` makes a `Text` for each label. The gate reads the ratio of this arm over `text.strings`.
+- `text.trees` also makes the tree of each text. This arm has the fault that the gate must see.
+- The gate reads the ratio of `text.texts` over `text.strings`, and the noise of the run widens its interval.
+- The gate blocks when this ratio is above the middle of the run: the square root of the ratio of `text.trees` over `text.strings`. Thus a text stays nearer to a string than to a text with a tree. This claim needs no limit from runs.
+- With a limit from runs, the gate also blocks when the ratio is above that limit.
+- The gate gives "no read" when the run cannot see the fault: `text.trees` is not slower than the strings, or not above the limit.
+
+The limit from runs comes from CI, never from a development machine:
+
+- `packages/bench/src/text-cost/runs.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
+- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate has only the claim against the middle.
+- Until then, a slower text below the middle goes through the gate. The arm `text.trees` also calls `Text.from`, so a slower `Text.from` also raises the middle. The bench prints its ratio. In the two runs below, the middle is 1.35 and 1.33.
+- The count of nodes in `lazy.test.ts` of typeset also holds the lazy tree. It fails when `Text.from` makes a tree.
+- To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
+- No workflow keeps the gate record `text-cost` yet. A run that blocks also loses its raw times, because its upload does not start. The patch `notes/text-cost-record.patch` has both changes, and it is not applied.
+- The gate does not measure the draw of an application. An application that puts a `Text` in its labels measures its own draw time.
+
+Two runs in CI have a read. A limit needs 5 runs, so they give none. In each run, the interval of `text.trees` is fully above the interval of `text.texts`.
+
+| Run | Job | CPU | `text.texts` over `text.strings` | `text.trees` over `text.strings` |
+|---|---|---|---|---|
+| 53058210918 | 164296554643 | AMD EPYC 9V45 | 1.0594 (0.9871 to 1.1125) | 1.8299 (1.7297 to 1.9416) |
+| 53062593608 | 164310971250 | Intel Xeon Platinum 8370C | 1.0195 (0.9247 to 1.1332) | 1.7757 (1.6187 to 1.9369) |
+
 ## The bias of an order that does not reverse (T11)
 
 - The run 42402596103 had 6 rounds for 10 arms, so the order did not reverse. Its A/A was 1.0253 [1.0036, 1.0419]. That is a bias of the order.
@@ -164,15 +195,15 @@ The run [44233779076](https://github.com/metrograph-labs/typeset/actions/runs/44
 
 A gate that cannot read a case gives a GitHub warning on its check line. The job log alone is not sufficient, because the check stays green.
 
-- The bench has no limit, so each run gives the warning "no read" with its arms, its rounds and its CPU.
+- The arms of `cases/index.ts` have no limit, so each run gives the warning "no read" with its arms, its rounds and its CPU.
 - The fonts scorer gives a warning for each outcome that has no file or no value of an arm. A missing value shows as `NaN`.
 - The weight gate gives a warning when its limit is `null`.
 - A warning changes no verdict. The exit code of each gate does not change.
 
-A pass gives no check line, so four gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others` and `fonts-bidi-probe`.
+A pass gives no check line, so five gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others`, `fonts-bidi-probe` and `text-cost`. No workflow keeps the record of `text-cost` yet.
 
 - A case has its value and its limit when the gate has them. A case with no read has no value.
-- The bench and the gate of the font stacks write no record.
+- The arms of `cases/index.ts` and the gate of the font stacks write no record.
 - With no `GATE_RECORD_DIR`, a gate writes no file.
 
 ## The change to the rigor homes (T9)
