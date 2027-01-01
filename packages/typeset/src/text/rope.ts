@@ -201,11 +201,11 @@ export class Text {
     return new Text(context, text);
   }
 
-  /** This function gives the tree. The first call makes it from the string. */
-  #tree(): SummaryTreeRecord<string, Summary> {
+  /** This function gives the tree. The first call makes it from the string. With `keep`, it does not clear the memory of the windows. */
+  #tree(keep = false): SummaryTreeRecord<string, Summary> {
     if (typeof this.#body !== "string") return this.#body;
     // A new tree measures again: other texts can have windows of a font that changed after `Text.from`
-    forgetWindows(this.#context);
+    if (!keep) forgetWindows(this.#context);
     return (this.#body = Tree.of(this.#context.spec, chunksOf(this.#context, this.#body)));
   }
 
@@ -277,7 +277,9 @@ export class Text {
     const left = this.#leaf();
     const right = other.#leaf();
     if (left !== undefined && right !== undefined && left.length + right.length <= this.#context.chunk) return new Text(this.#context, left + right);
-    return new Text(this.#context, Tree.concat(this.#tree(), other.#tree()));
+    // A join with a tree keeps the widths of that tree, so it also keeps the windows. Else each join of a loop measures them again
+    const first = this.#tree(typeof other.#body !== "string");
+    return new Text(this.#context, Tree.concat(first, other.#tree(true)));
   }
 
   /** This function puts `text` at the offset `at`. */

@@ -104,6 +104,22 @@ describe("a text with no tree is equal to a text with its tree", () => {
     );
   });
 
+  it("joins 2,000 texts onto one text with no more measures than texts that have their trees", () => {
+    const callsOf = (make: (label: string, width: (text: string) => number) => Text): number => {
+      const measure = vi.fn(widthOf);
+      const pieces = labels.map((_, i) => make(`label ${i % 10} `, measure));
+      const joined = pieces.reduce((text, piece) => text.concat(piece));
+      expect(joined.width).toBe(widthOf(`${joined}`));
+      return measure.mock.calls.length;
+    };
+    const eager = callsOf((label, width) => {
+      const text = Text.from(label, width);
+      text.chunks();
+      return text;
+    });
+    expect(callsOf((label, width) => Text.from(label, width))).toBeLessThanOrEqual(eager);
+  });
+
   it("measures again after a font loads, also when a text of the old font is in the memory", () => {
     let scale = 1;
     const width = (text: string): number => scale * text.length;

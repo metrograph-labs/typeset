@@ -110,6 +110,11 @@ describe("a wrong operation fails a law", () => {
     { name: "a length with one more", structure: TEXT_LENGTH, field: "map", apply: (a: Text) => BigInt(a.length + 1), laws: ["keepsOperations", "keepsIdentities"] },
     { name: "a length that is a number", structure: TEXT_LENGTH, field: "map", apply: (a: Text) => a.length, laws: ["mapClosed"] },
     { name: "a width with a border", structure: TEXT_WIDTH, field: "map", apply: (a: Text) => BigInt(a.width + 8), laws: ["keepsOperations", "keepsIdentities"] },
+    { name: "a width that is a number", structure: TEXT_WIDTH, field: "map", apply: (a: Text) => a.width, laws: ["mapClosed"] },
+    { name: "a width with a ligature that is a number", structure: SHAPED_WIDTH, field: "map", apply: (a: Text) => a.width, laws: ["mapClosed"] },
+    { name: "a width with a ligature and a border", structure: SHAPED_WIDTH, field: "map", apply: (a: Text) => BigInt(a.width + 8), laws: ["keepsIdentities"] },
+    { name: "a sum that subtracts", structure: COUNT_ADD, field: "op", apply: (a: bigint, b: bigint) => a - b, laws: ["closed", "associative", "commutative", "leftIdentity"] },
+    { name: "a sum that drops the first number", structure: COUNT_ADD, field: "op", apply: (_: bigint, b: bigint) => b, laws: ["rightIdentity"] },
     { name: "a width of the longest line", structure: TEXT_WIDTH, field: "map", apply: (a: Text) => BigInt(Math.max(...`${a}`.split("\n").map((line) => text(line).width))), laws: ["keepsOperations"] },
     { name: "a decoder that trims", structure: TEXT_JSON, field: "decode", apply: (json: unknown) => (typeof json === "string" ? { tag: "ok", value: text(json.trim()) } : { tag: "err", error: "" }), laws: ["decodesBack"] },
     { name: "a decoder that takes each value", structure: TEXT_JSON, field: "decode", apply: (json: unknown) => ({ tag: "ok", value: text(String(json)) }), laws: ["refusesForeign"] },
@@ -121,9 +126,9 @@ describe("a wrong operation fails a law", () => {
     expect(failuresOf(wrong)).toEqual(expect.arrayContaining([...laws]));
   });
 
-  it("each claimed law of the texts fails for one of them", () => {
-    const claimed = new Set([TEXT_JOIN, TEXT_ORDER, TEXT_LENGTH, TEXT_WIDTH, TEXT_JSON].flatMap(({ claims }) => Object.keys(claims)));
-    expect([...claimed].filter((law) => !wrongs.some(({ laws }) => laws.includes(law)))).toEqual([]);
+  it("each claimed law of each structure fails for one of them", () => {
+    const claimed = structures.flatMap((structure) => Object.keys(structure["claims"]).map((law) => ({ name: structure["name"] as string, law })));
+    expect(claimed.filter(({ name, law }) => !wrongs.some(({ structure, laws }) => structure["name"] === name && laws.includes(law)))).toEqual([]);
   });
 });
 

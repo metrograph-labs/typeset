@@ -199,7 +199,7 @@ A gate that cannot read a case gives a GitHub warning on its check line. The job
 - The weight gate gives a warning when its limit is `null`.
 - A warning changes no verdict. The exit code of each gate does not change.
 
-A pass gives no check line, so five gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others`, `fonts-bidi-probe` and `text-cost`.
+A pass gives no check line, so five gates also write a gate record into the folder `GATE_RECORD_DIR`. The records are `weight`, `bidi-order-chromium`, `bidi-order-others`, `fonts-bidi-probe` and `text-cost`. No workflow keeps the record of `text-cost` yet.
 
 - A case has its value and its limit when the gate has them. A case with no read has no value.
 - The arms of `cases/index.ts` and the gate of the font stacks write no record.
