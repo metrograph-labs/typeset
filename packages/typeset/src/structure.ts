@@ -145,8 +145,8 @@ const drawn = (random: Draw): string => (random.chance(0.2) ? random.pick(EDGES)
  * @param options - The options of each text.
  */
 export function textStructures(name: string, width: WidthOf, options: TextOptions = {}): TextStructures {
-  const textOf = (value: string): Text => Text.from(value, width, options);
-  const empty = textOf("");
+  const ropeOf = (value: string): Text => Text.from(value, width, options);
+  const empty = ropeOf("");
   const domain: Domain<Text> = {
     name,
     description: "the texts of one width function: each string of UTF-16 code units, also with one half of a surrogate pair",
@@ -154,7 +154,7 @@ export function textStructures(name: string, width: WidthOf, options: TextOption
     equals: (a, b) => a.length === b.length && a.toString() === b.toString(),
     contains: (a) => a instanceof Text && empty.canConcat(a),
     // Half of the samples are the join of two texts, so that equal texts also have different trees
-    sample: (random) => (random.chance(0.5) ? textOf(drawn(random)) : textOf(drawn(random)).concat(textOf(drawn(random)))),
+    sample: (random) => (random.chance(0.5) ? ropeOf(drawn(random)) : ropeOf(drawn(random)).concat(ropeOf(drawn(random)))),
     show: (a) => JSON.stringify(a.toString()),
   };
   const join: TextJoin = {
@@ -164,7 +164,7 @@ export function textStructures(name: string, width: WidthOf, options: TextOption
     op: { name: "join", symbol: "·", arity: 2, apply: (a, b) => a.concat(b) },
     identity: { name: "empty", symbol: "ε", arity: 0, value: empty },
     claims: { closed: true, associative: true, leftIdentity: true, rightIdentity: true },
-    refuted: [{ law: "commutative", arguments: [textOf("a"), textOf("b")], note: '"a" · "b" is "ab", and "b" · "a" is "ba"' }],
+    refuted: [{ law: "commutative", arguments: [ropeOf("a"), ropeOf("b")], note: '"a" · "b" is "ab", and "b" · "a" is "ba"' }],
   };
   return {
     domain,
@@ -177,7 +177,7 @@ export function textStructures(name: string, width: WidthOf, options: TextOption
         name: "decode",
         symbol: "decode",
         arity: 1,
-        apply: (json) => (typeof json === "string" ? { tag: "ok", value: textOf(json) } : { tag: "err", error: "a text is a string" }),
+        apply: (json) => (typeof json === "string" ? { tag: "ok", value: ropeOf(json) } : { tag: "err", error: "a text is a string" }),
       },
       foreign: [null, 0, true, ["a"], { text: "a" }, { length: 0 }],
       claims: { encodesToJson: true, decodesBack: true, refusesForeign: true },
