@@ -47,17 +47,17 @@ describe("the read of the text cost", () => {
     const read = readTextCost(processesOf({ ...plain, "text.texts": 1.04, "text.trees": 1.8 }), limit);
     expect(read.gate.outcome).toBe("pass");
     expect(read.texts.ratio).toBeCloseTo(1.04, 1);
-    expect(read.cases).toMatchObject([{ case: "text.texts", outcome: "within", limit }]);
+    expect(read.cases).toMatchObject([{ case: "text.texts/text.trees", outcome: "within", limit: 1 }, { case: "text.texts", outcome: "within", limit }]);
   });
 
   it("blocks when each text makes its tree at the start", () => {
     const read = readTextCost(processesOf({ ...plain, "text.texts": 1.8, "text.trees": 1.8 }), limit);
-    expect(read.gate).toMatchObject({ outcome: "block", blocks: ["text.texts"] });
+    expect(read.gate).toMatchObject({ outcome: "block", blocks: ["text.texts/text.trees", "text.texts"] });
   });
 
   it("is a no read when the arm with the trees does not go above the limit, because the run cannot see the fault", () => {
     const read = readTextCost(processesOf({ ...plain, "text.texts": 1.04, "text.trees": 1.05 }), limit);
-    expect(read.gate).toMatchObject({ outcome: "no read", noRead: ["text.trees"] });
+    expect(read.gate).toMatchObject({ outcome: "no read", noRead: ["text.texts/text.trees", "text.trees"] });
   });
 
   it("is a no read when the two equal arms differ by more than the room under the limit", () => {
@@ -65,12 +65,24 @@ describe("the read of the text cost", () => {
     expect(read.gate.outcome).toBe("no read");
   });
 
-  it("only reports with no limit: it blocks no run, and it gives the bound for the limit", () => {
-    const read = readTextCost(processesOf({ ...plain, "text.texts": 1.8, "text.trees": 1.8 }), null);
-    expect(read.gate.outcome).toBe("no read");
-    expect(read.texts.bound).toBeGreaterThan(1.75);
+  it("with no limit, passes when a text is faster than a text with a tree, and gives the bound for the limit", () => {
+    // The ratios of the second run in CI
+    const read = readTextCost(processesOf({ ...plain, "text.texts": 1.02, "text.trees": 1.78 }), null);
+    expect(read.gate.outcome).toBe("pass");
+    expect(read.texts.bound).toBeGreaterThan(1.02);
+    expect(read.cases).toMatchObject([{ case: "text.texts/text.trees", outcome: "within", limit: 1 }]);
     expect(read.cases).toHaveLength(1);
-    expect(read.cases[0]).not.toHaveProperty("limit");
+  });
+
+  it("with no limit, blocks when a text costs the same as a text with a tree", () => {
+    const read = readTextCost(processesOf({ ...plain, "text.texts": 1.8, "text.trees": 1.8 }), null);
+    expect(read.gate).toMatchObject({ outcome: "block", blocks: ["text.texts/text.trees"] });
+  });
+
+  it("with no limit, is a no read with no value when the run cannot see the cost of a tree", () => {
+    const read = readTextCost(processesOf({ ...plain, "text.texts": 1, "text.trees": 1 }), null);
+    expect(read.gate.outcome).toBe("no read");
+    expect(read.cases).toEqual([{ case: "text.texts/text.trees", outcome: "cannot decide" }]);
   });
 
   it("refuses a run with a missing process", () => {

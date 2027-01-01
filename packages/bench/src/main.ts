@@ -67,8 +67,10 @@ if (record.aa !== undefined) {
 }
 const span = (c: { ratio: number; floor: number; bound: number }): string => `${c.ratio.toFixed(4)} [${c.floor.toFixed(4)}, ${c.bound.toFixed(4)}]`;
 const costLines = [
-  `2,000 labels as Text over plain strings: ${span(textCost.texts)}, limit ${textCost.limit ?? "none"}: ${textCost.gate.outcome}`,
+  `2,000 labels as Text over plain strings: ${span(textCost.texts)}, limit ${textCost.limit ?? `none, it needs 5 runs in CI and ${runs.length} are in text-cost/runs.json`}`,
   `2,000 labels as Text with a tree over plain strings: ${span(textCost.trees)}`,
+  `2,000 labels as Text over Text with a tree: ${span(textCost.gain)}, limit 1`,
+  `The gate of the text cost: ${textCost.gate.outcome}. ${textCost.gate.reason}`,
 ];
 for (const line of costLines) console.log(line);
 console.log(`wrote ${values.out}`);
@@ -101,15 +103,15 @@ writeGateLine(
   }),
 );
 
-// The gate of the text cost. With a limit, a block fails the bench. Without a limit, it is a no read, and the line is a warning.
+// The gate of the text cost. A block fails the bench, also when the texts have no limit from runs: a text must be faster than a text with a tree.
 const costTitle = "Cost of 2,000 short texts";
 writeGateLine(
   gateLine(textCost.cases, {
     title: costTitle,
     enforced: textCost.gate.outcome === "block",
-    reason: textCost.limit === null ? `the limit needs 5 runs in CI, and ${runs.length} are in text-cost/runs.json. This run has the bound ${textCost.texts.bound.toFixed(4)}` : textCost.gate.reason,
+    reason: textCost.gate.reason,
     models: jobModels([{ cpu: textRun.environment.cpu }]),
   }),
 );
-writeGateRecord(gateRecord({ gate: "text-cost", title: costTitle, enforced: textCost.limit !== null, at: new Date(), ...gateRunPlace(process.env), cases: textCost.cases }));
+writeGateRecord(gateRecord({ gate: "text-cost", title: costTitle, enforced: true, at: new Date(), ...gateRunPlace(process.env), cases: textCost.cases }));
 if (textCost.gate.outcome === "block") process.exitCode = 1;

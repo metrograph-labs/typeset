@@ -81,21 +81,23 @@ The run [41446214122](https://github.com/metrograph-labs/typeset/actions/runs/41
 
 ## The cost of a short text
 
-A label of one word is a short text. `Text.from` makes no tree for it, so its cost is near the cost of a plain string. The gate `text-cost` reads this cost. It blocks nothing until it has a limit.
+A label of one word is a short text. `Text.from` makes no tree for it, so its cost is near the cost of a plain string. The gate `text-cost` reads this cost.
 
 - The gate has its own run before the other arms, with 4 arms and 24 rounds. Thus it adds no arm to the order of the bench.
 - Each arm draws the same 2,000 labels of one word: it reads the string and the width, and it calls `layoutText`.
 - `text.strings` has plain strings, and `text.strings#aa` is its second arm. Their ratio is the noise of the run.
 - `text.texts` makes a `Text` for each label. The gate reads the ratio of this arm over `text.strings`.
 - `text.trees` also makes the tree of each text. This arm has the fault that the gate must see.
-- The gate blocks when the ratio of `text.texts` is above the limit, also after the noise of the run.
-- The gate gives "no read" when `text.trees` does not go above the limit, because such a run cannot see the fault.
+- The gate blocks when `text.texts` is not faster than `text.trees`, after the noise of the run. This claim needs no limit from runs.
+- With a limit, the gate also blocks when the ratio of `text.texts` over `text.strings` is above the limit.
+- The gate gives "no read" when the run cannot see the fault: `text.trees` is not slower than the strings, or not above the limit.
 
-The limit comes from CI, never from a development machine:
+The limit of the ratio over the strings comes from CI, never from a development machine:
 
 - `packages/bench/src/text-cost/runs.json` has the runs: the run id, the job, the CPU and the bound that the job printed.
-- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate only reports, and its check line is a warning.
-- Until then, the count of nodes in `lazy.test.ts` of typeset holds the lazy tree. It fails when `Text.from` makes a tree.
+- The limit is the worst bound plus the spread of the bounds, from 5 runs or more. With no runs, the gate has only the claim against `text.trees`.
+- Until then, a slower text that stays faster than a text with a tree goes through the gate. The bench prints its ratio.
+- The count of nodes in `lazy.test.ts` of typeset also holds the lazy tree. It fails when `Text.from` makes a tree.
 - To get the runs, start `bench.yml` with `runs=5` and `arms=corpus.generate,corpus.generate#aa`. The gate always has its full run.
 - No workflow keeps the gate record `text-cost` yet. The patch `notes/text-cost-record.patch` has that change, and it is not applied.
 - The gate does not measure the draw of an application. An application that puts a `Text` in its labels measures its own draw time.
