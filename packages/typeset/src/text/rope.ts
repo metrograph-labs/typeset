@@ -1,7 +1,8 @@
 /**
  * The `Text` rope: a persistent balanced tree of strings with the width and the length of each subtree. An edit makes a
  * new rope. The new rope shares the subtrees that do not change. The tree is the `summary-tree` record of
- * `@mark1russell7/collections`, and this module gives it the summary of a text.
+ * `@mark1russell7/collections`, and this module gives it the summary of a text. The summaries are a `Monoid` of
+ * `@mark1russell7/structures`, and the law tests of that package run on it.
  *
  * A width function gives the width of a run of text. The rope uses it only for the leaves and for the windows at the
  * seams. Thus an edit uses it of the order of `log n` times. The rope keeps the widths of the short windows, so an edit
@@ -16,6 +17,7 @@
  */
 import * as Tree from "@mark1russell7/collections/summary-tree";
 import type { SummarySpec, SummaryTreeRecord } from "@mark1russell7/collections/summary-tree";
+import type { Monoid } from "@mark1russell7/structures";
 import type { WidthOf } from "../breaking/paragraph.ts";
 
 /** The options of a rope. */
@@ -30,7 +32,7 @@ export interface TextOptions {
 }
 
 /** The summary of a run of text: its length, its width, and the two ends that a seam measures again. */
-interface Summary {
+export interface Summary {
   /** The count of UTF-16 code units. */
   readonly length: number;
   readonly width: number;
@@ -120,8 +122,11 @@ function combine(context: Context, left: Summary, right: Summary): Summary {
 /** The contexts of each width function. Two ropes join only when their trees have the same spec. */
 const contexts = new WeakMap<WidthOf, Context[]>();
 
-/** This function gives the context of a width function and its options. It examines the options one time for each context. */
-function contextOf(width: WidthOf, separators: string, chunk: number): Context {
+/**
+ * This function gives the context of a width function and its options. It examines the options one time for each context.
+ * It is an export only for the law tests: the entry `./text` does not give it.
+ */
+export function contextOf(width: WidthOf, separators: string, chunk: number): Context {
   const own = contexts.get(width);
   // A width function has one or two sets of options, so a list is sufficient
   if (own !== undefined) for (const known of own) if (known.chunk === chunk && known.separators === separators) return known;
@@ -131,7 +136,7 @@ function contextOf(width: WidthOf, separators: string, chunk: number): Context {
     if (code >= 0xd800 && code <= 0xdfff) throw new RangeError("a separator is one UTF-16 code unit, not a half of a surrogate pair");
   }
   const spec: SummarySpec<string, Summary> = {
-    monoid: { empty: noText, combine: (left, right) => combine(context, left, right) },
+    monoid: { empty: noText, combine: (left, right) => combine(context, left, right) } satisfies Monoid<Summary>,
     measure: (leaf) => summaryOfLeaf(context, leaf),
     merge: (left, right) => (left.length + right.length <= chunk ? left + right : undefined),
   };
